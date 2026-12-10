@@ -4,7 +4,7 @@ Embed deterministic verification in Rust servers, browsers, or WASM workers with
 
 ```toml
 [dependencies]
-paperproof-core = "0.2.0"
+paperproof-core = "0.3.0"
 ```
 
 ## Key Types (`paperproof_core`)

@@ -1,7 +1,7 @@
 {
   "name": "paperproof",
   "displayName": "paperproof",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Deterministic verifier for agent work reports. Recomputes claims offline from an evidence bundle and emits in-toto and DSSE attestations.",
   "author": {
     "name": "david-engelmann"

@@ -1,4 +1,4 @@
-# paperproof Operator Handbook (`v0.2.0`)
+# paperproof Operator Handbook (`v0.3.0`)
 
 `paperproof` is a deterministic, offline verifier for agent work reports. Given a Markdown report and a contained evidence bundle directory (files, test logs, host JSON records, and an optional git repository), it checks every verifiable claim on disk and fails closed.
 

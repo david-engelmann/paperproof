@@ -125,7 +125,7 @@ fn render_lockup_svg(p: Palette, id_suffix: &str) -> String {
 
   <text x="106" y="54" font-family="{SANS}" font-size="43" font-weight="800" fill="{text}" letter-spacing="-0.8">paperproof</text>
   <rect x="364" y="24" width="84" height="28" rx="14" fill="{sky_bg}" stroke="{sky}" stroke-width="1.4"/>
-  <text x="406" y="43" text-anchor="middle" font-family="{MONO}" font-size="14" font-weight="700" fill="{sky}">v0.2.0</text>
+  <text x="406" y="43" text-anchor="middle" font-family="{MONO}" font-size="14" font-weight="700" fill="{sky}">v0.3.0</text>
   <text x="108" y="79" font-family="{MONO}" font-size="12.5" font-weight="600" fill="{muted}">DETERMINISTIC OFFLINE VERIFIER FOR AGENT WORK REPORTS</text>
 </svg>"##,
         id_suffix = id_suffix,
@@ -146,7 +146,7 @@ fn render_lockup_svg(p: Palette, id_suffix: &str) -> String {
 fn render_social_card_svg() -> String {
     let p = DARK;
     format!(
-        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="paperproof v0.2.0 social card">
+        r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="paperproof v0.3.0 social card">
   <defs>
     <linearGradient id="sc-bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="{bg}"/>
@@ -180,7 +180,7 @@ fn render_social_card_svg() -> String {
 
   <text x="178" y="196" font-family="{SANS}" font-size="62" font-weight="800" fill="{text}" letter-spacing="-1.5">paperproof</text>
   <rect x="524" y="152" width="102" height="36" rx="18" fill="{sky_bg}" stroke="{sky}" stroke-width="1.6"/>
-  <text x="575" y="176" text-anchor="middle" font-family="{MONO}" font-size="17" font-weight="700" fill="{sky}">v0.2.0</text>
+  <text x="575" y="176" text-anchor="middle" font-family="{MONO}" font-size="17" font-weight="700" fill="{sky}">v0.3.0</text>
 
   <text x="80" y="272" font-family="{SANS}" font-size="30" font-weight="700" fill="{text}">Every claim an agent makes, checked on disk.</text>
   <text x="80" y="320" font-family="{SANS}" font-size="21" font-weight="500" fill="{muted}">Offline, zero-dep verifier for agent work reports and</text>
@@ -792,7 +792,7 @@ fn build_terminal_frame_html(
     </div>
     <pre>{body}</pre>
     <div class="foot">
-      <span><strong>paperproof v0.2.0</strong> · offline binary capture</span>
+      <span><strong>paperproof v0.3.0</strong> · offline binary capture</span>
       <span>{footer}</span>
     </div>
   </div>

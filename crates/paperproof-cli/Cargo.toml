@@ -16,7 +16,7 @@ name = "paperproof"
 path = "src/main.rs"
 
 [dependencies]
-paperproof-core = { version = "0.2.0", path = "../paperproof-core" }
+paperproof-core = { version = "0.3.0", path = "../paperproof-core" }
 
 [package.metadata.binstall]
 pkg-url = "{ repo }/releases/download/v{ version }/{ name }-v{ version }-{ target }{ archive-ext }"

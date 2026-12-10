@@ -3,7 +3,7 @@
 Install `paperproof` using the checksum-verified installer, Homebrew, `cargo-binstall`, or Cargo:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/david-engelmann/paperproof/v0.2.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/david-engelmann/paperproof/v0.3.0/install.sh | sh
 ```
 
 Or build from source:

@@ -363,6 +363,7 @@ struct BundleInventory {
     files: Vec<(String, usize, String)>,
     pr_records: Vec<String>,
     ci_records: Vec<String>,
+    anneal_records: Vec<String>,
     has_manifest: bool,
     manifest_sha256: Option<String>,
     git_head: Option<String>,
@@ -374,6 +375,7 @@ fn gather_inventory(bundle_dir: &Path) -> BundleInventory {
     let mut files = Vec::new();
     let mut pr_records = Vec::new();
     let mut ci_records = Vec::new();
+    let mut anneal_records = Vec::new();
     let mut manifest_sha256 = None;
     for rel in listed {
         if let Ok(bytes) = fs.read_file(&rel) {
@@ -385,6 +387,8 @@ fn gather_inventory(bundle_dir: &Path) -> BundleInventory {
                 pr_records.push(rel.clone());
             } else if rel.starts_with("records/ci-") && rel.ends_with(".json") {
                 ci_records.push(rel.clone());
+            } else if rel.starts_with("records/anneal-") && rel.ends_with(".json") {
+                anneal_records.push(rel.clone());
             }
             files.push((rel, bytes.len(), hex));
         }
@@ -395,6 +399,7 @@ fn gather_inventory(bundle_dir: &Path) -> BundleInventory {
         files,
         pr_records,
         ci_records,
+        anneal_records,
         has_manifest,
         manifest_sha256,
         git_head,
@@ -424,6 +429,11 @@ pub(crate) fn inspect_json(bundle_dir: &Path) -> String {
         .iter()
         .map(|p| format!("\"{}\"", json_escape(p)))
         .collect();
+    let anneal_items: Vec<String> = inv
+        .anneal_records
+        .iter()
+        .map(|p| format!("\"{}\"", json_escape(p)))
+        .collect();
     let manifest = inv
         .manifest_sha256
         .as_deref()
@@ -435,12 +445,13 @@ pub(crate) fn inspect_json(bundle_dir: &Path) -> String {
         .map(|h| format!("\"{}\"", json_escape(h)))
         .unwrap_or_else(|| "null".to_string());
     format!(
-        "{{\"bundle\":\"{}\",\"file_count\":{},\"has_manifest\":{},\"manifest_sha256\":{manifest},\"git_head\":{head},\"pr_records\":[{}],\"ci_records\":[{}],\"files\":[{}]}}",
+        "{{\"bundle\":\"{}\",\"file_count\":{},\"has_manifest\":{},\"manifest_sha256\":{manifest},\"git_head\":{head},\"pr_records\":[{}],\"ci_records\":[{}],\"anneal_records\":[{}],\"files\":[{}]}}",
         json_escape(&bundle_dir.display().to_string()),
         inv.files.len(),
         inv.has_manifest,
         pr_items.join(","),
         ci_items.join(","),
+        anneal_items.join(","),
         file_items.join(",")
     )
 }

@@ -22,7 +22,7 @@ inputs:
   version:
     description: The paperproof version to install. Pinned by default so CI gates stay deterministic.
     required: true
-    default: "0.2.0"
+    default: "0.3.0"
 outputs:
   output:
     description: Standard output emitted by the paperproof invocation.

@@ -13,7 +13,7 @@ fn version_and_help_exit_zero() {
     assert_eq!(ver.status.code(), Some(0));
     assert_eq!(
         String::from_utf8_lossy(&ver.stdout).trim(),
-        "paperproof 0.2.0"
+        "paperproof 0.3.0"
     );
 
     let help = Command::new(bin()).arg("--help").output().unwrap();
@@ -235,4 +235,77 @@ fn invalid_usage_and_missing_inputs_return_d5_codes() {
         .output()
         .unwrap();
     assert_eq!(missing.status.code(), Some(66));
+}
+
+#[test]
+fn anneal_examples_verify_overclaim_taint_sarif_dsse_and_inspect() {
+    let clean = Command::new(bin())
+        .args([
+            "verify",
+            "../../examples/anneal/report.md",
+            "--bundle",
+            "../../examples/anneal/bundle",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(clean.status.code(), Some(0));
+    let clean_out = String::from_utf8_lossy(&clean.stdout);
+    assert!(clean_out.contains("claims checked: 8, not verified: 0, exit 0"));
+
+    let overclaim = Command::new(bin())
+        .args([
+            "verify",
+            "../../examples/anneal/report-overclaim.md",
+            "--bundle",
+            "../../examples/anneal/bundle",
+            "--format",
+            "sarif",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(overclaim.status.code(), Some(1));
+    let overclaim_out = String::from_utf8_lossy(&overclaim.stdout);
+    assert!(overclaim_out.contains("\"ruleId\":\"PP001\""));
+    assert!(overclaim_out.contains("overclaim"));
+
+    let tainted = Command::new(bin())
+        .args([
+            "verify",
+            "../../examples/anneal/report-tainted.md",
+            "--bundle",
+            "../../examples/anneal/bundle",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(tainted.status.code(), Some(3));
+    let tainted_out = String::from_utf8_lossy(&tainted.stdout);
+    assert!(tainted_out.contains("UNVERIFIABLE"));
+
+    let dsse = Command::new(bin())
+        .args([
+            "verify",
+            "../../examples/anneal/report.md",
+            "--bundle",
+            "../../examples/anneal/bundle",
+            "--attest-dsse",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(dsse.status.code(), Some(0));
+    let dsse_out = String::from_utf8_lossy(&dsse.stdout);
+    assert!(dsse_out.contains("application/vnd.in-toto+json"));
+
+    let inspect = Command::new(bin())
+        .args([
+            "inspect",
+            "--bundle",
+            "../../examples/anneal/bundle",
+            "--json",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(inspect.status.code(), Some(0));
+    let inspect_out = String::from_utf8_lossy(&inspect.stdout);
+    assert!(inspect_out.contains("records/anneal-pass.json"));
+    assert!(inspect_out.contains("records/anneal-tainted.json"));
 }
