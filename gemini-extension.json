@@ -1,0 +1,12 @@
+{
+  "name": "paperproof",
+  "description": "Deterministic verifier for agent work reports. Recomputes claims offline from an evidence bundle and emits in-toto and DSSE attestations.",
+  "version": "0.2.0",
+  "mcpServers": {
+    "paperproof": {
+      "command": "paperproof",
+      "args": ["mcp"]
+    }
+  },
+  "contextFileName": "gemini-extension.md"
+}

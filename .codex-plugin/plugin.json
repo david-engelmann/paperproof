@@ -1,0 +1,38 @@
+{
+  "name": "paperproof",
+  "version": "0.2.0",
+  "description": "Deterministic verifier for agent work reports. Recomputes claims offline from an evidence bundle and emits in-toto and DSSE attestations.",
+  "author": {
+    "name": "david-engelmann",
+    "url": "https://github.com/david-engelmann"
+  },
+  "homepage": "https://david-engelmann.github.io/paperproof/",
+  "repository": "https://github.com/david-engelmann/paperproof",
+  "license": "MIT OR Apache-2.0",
+  "keywords": ["agents", "verification", "attestation", "in-toto", "dsse", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": {
+    "paperproof": {
+      "command": "paperproof",
+      "args": ["mcp"]
+    }
+  },
+  "interface": {
+    "displayName": "paperproof",
+    "shortDescription": "Deterministic verifier for agent work reports",
+    "longDescription": "Reads claims out of a finished agent work report, recomputes each one offline from its evidence bundle, fails closed on missing or contradicted evidence, and emits deterministic in-toto and DSSE attestations.",
+    "developerName": "david-engelmann",
+    "category": "Developer Tools",
+    "capabilities": ["Read"],
+    "websiteURL": "https://david-engelmann.github.io/paperproof/",
+    "privacyPolicyURL": "https://david-engelmann.github.io/paperproof/invariants-and-security.html",
+    "termsOfServiceURL": "https://david-engelmann.github.io/paperproof/invariants-and-security.html",
+    "defaultPrompt": [
+      "Verify this marked agent work report against its evidence bundle",
+      "Extract and audit claims in unmarked prose without guessing missing evidence",
+      "Generate a deterministic unsigned in-toto DSSE verdict envelope"
+    ],
+    "composerIcon": "./docs/media/icon.png",
+    "logo": "./docs/media/icon.png"
+  }
+}

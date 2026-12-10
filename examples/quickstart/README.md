@@ -11,7 +11,7 @@ read in full. Nothing here comes from a real run.
 
 The four claims in report.md each ask for a different check.
 
-| Line | Marker | What crosscheck recomputes |
+| Line | Marker | What paperproof recomputes |
 | --- | --- | --- |
 | 5 | `exists notes.txt` | The file is present inside the bundle |
 | 6 | `quote "changelog updated" in notes.txt` | The span appears word for word in the file |
@@ -21,25 +21,25 @@ The four claims in report.md each ask for a different check.
 From the repository root, after `cargo build`, run the first report.
 
 ```console
-$ ./target/debug/crosscheck verify examples/quickstart/report.md --bundle examples/quickstart/bundle
+$ ./target/debug/paperproof verify examples/quickstart/report.md --bundle examples/quickstart/bundle
 line 5: OK exists
 line 6: OK span found verbatim
 line 7: OK count 3
 line 8: OK sha256 matches
 claims checked: 4, not verified: 0, exit 0
-Note: crosscheck proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to.
+Note: paperproof proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to.
 ```
 
 Then run the report with the wrong count.
 
 ```console
-$ ./target/debug/crosscheck verify examples/quickstart/report-wrong.md --bundle examples/quickstart/bundle
+$ ./target/debug/paperproof verify examples/quickstart/report-wrong.md --bundle examples/quickstart/bundle
 line 5: OK exists
 line 6: OK span found verbatim
 line 7: CONTRADICTED report says 4, recomputed 3
 line 8: OK sha256 matches
 claims checked: 4, not verified: 1, exit 1
-Note: crosscheck proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to.
+Note: paperproof proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to.
 ```
 
 The first exits 0 and the second exits 1, because line 7 is

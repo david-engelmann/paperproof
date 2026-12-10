@@ -23,7 +23,7 @@ same day (census items 39 and 41).
 
 ## The idea
 
-A crosscheck verdict today lives in the terminal and in the
+A paperproof verdict today lives in the terminal and in the
 tool's own JSON output. An optional export renders the same
 verdict as an in-toto Statement, so it can be wrapped in a
 DSSE envelope and travel inside the attestation format the
@@ -55,7 +55,7 @@ type, not a renamed one (DECISIONS.md D22).
 
 The predicate body carries the verdict:
 
-- `tool` is the crosscheck name and version that produced it.
+- `tool` is the paperproof name and version that produced it.
 - `mode` is `verify` or `extract`.
 - `exitCode` is the D5 exit code, carried as data.
 - `summary` is the claim counts by status. In extract mode the
@@ -93,7 +93,7 @@ the values read from them.
 
 Wrapping is the standard DSSE shape, with payload type
 `application/vnd.in-toto+json` and the statement carried as
-the base64 payload. Crosscheck emits the unsigned statement
+the base64 payload. Paperproof emits the unsigned statement
 on --attest. Built 2026-11-29 as DECISIONS.md D22 records,
 it also emits the envelope itself on --attest-dsse: exactly
 the three DSSE fields, the payload holding the exact
@@ -101,10 +101,10 @@ Statement bytes --attest renders for the same run, and the signatures array
 empty. Signing is the caller's step, with the caller's keys or
 Sigstore identity, using standard tooling. Key management
 belongs to the auditor, not to this tool, and a signature
-crosscheck cannot make is not one it should fake. A consumer
+paperproof cannot make is not one it should fake. A consumer
 verifies the envelope and the predicate type with the usual
 tooling, then reads the verdict from the predicate. The exit
-code's meaning stays crosscheck's own; verifiers of the
+code's meaning stays paperproof's own; verifiers of the
 envelope learn that the verdict was made and by whom, and
 the predicate tells them what it was.
 
@@ -113,7 +113,7 @@ the predicate tells them what it was.
 The standards census of 2026-11-29 asked whether the
 verdict exports should carry an SLSA-style level claim.
 They should not, and none does. SLSA levels grade how a
-build was produced; a crosscheck verdict is a check of a
+build was produced; a paperproof verdict is a check of a
 report against evidence, produced by running the tool,
 and it asserts nothing about a production process a level
 could grade. The predicate already carries what a reader
@@ -125,7 +125,7 @@ behind it.
 
 ## One choice, stated for review
 
-The predicate carries no wall-clock timestamp. A crosscheck
+The predicate carries no wall-clock timestamp. A paperproof
 verdict is a pure function of the report, the bundle, and
 the tool version, and the export keeps that property: the
 same verdict exports byte-identically every time. A runner
@@ -158,7 +158,7 @@ the platform's own API, and Snowflake semantic views carry
 verified queries with verified-at timestamps in theirs. Both
 are stored sets of claims about executed behavior, kept
 beside the thing they describe and checkable by running
-them. A crosscheck verdict predicate is the same shape at
+them. A paperproof verdict predicate is the same shape at
 report scale: claims that were executed against evidence,
 with the outcome recorded. Those ground-truth sets are
 the precedent for what a predicate about executed claims

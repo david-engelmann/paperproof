@@ -3,12 +3,12 @@
 version = 4
 
 [[package]]
-name = "crosscheck-cli"
-version = "0.1.0"
+name = "paperproof"
+version = "0.2.0"
 dependencies = [
- "crosscheck-core",
+ "paperproof-core",
 ]
 
 [[package]]
-name = "crosscheck-core"
-version = "0.1.0"
+name = "paperproof-core"
+version = "0.2.0"

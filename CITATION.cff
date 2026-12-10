@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: paperproof
+message: "If you cite paperproof or its empirical claim extraction measurements, please use this metadata."
+type: software
+authors:
+  - family-names: Engelmann
+    given-names: David
+repository-code: "https://github.com/david-engelmann/paperproof"
+url: "https://david-engelmann.github.io/paperproof/"
+license: "MIT OR Apache-2.0"
+version: "0.2.0"
+date-released: "2026-12-09"
+keywords:
+  - ai-agents
+  - verification
+  - attestation
+  - in-toto
+  - dsse
+  - deterministic

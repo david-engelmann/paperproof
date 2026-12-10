@@ -1,0 +1,26 @@
+[package]
+name = "paperproof"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "../../README.md"
+keywords.workspace = true
+categories.workspace = true
+description = "Deterministic verifier for agent work reports. Recomputes claims offline from an evidence bundle."
+
+[[bin]]
+name = "paperproof"
+path = "src/main.rs"
+
+[dependencies]
+paperproof-core = { version = "0.2.0", path = "../paperproof-core" }
+
+[package.metadata.binstall]
+pkg-url = "{ repo }/releases/download/v{ version }/{ name }-v{ version }-{ target }{ archive-ext }"
+bin-dir = "{ bin }{ binary-ext }"
+
+[lints]
+workspace = true

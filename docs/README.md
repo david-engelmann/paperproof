@@ -1,6 +1,6 @@
 # Documentation
 
-This directory holds the reference and the records behind crosscheck.
+This directory holds the reference and the records behind paperproof.
 The command line usage and a runnable example stand in the
 [repository README](../README.md). [BRIEF.md](BRIEF.md) is a short
 talking point that states the problem, why a second check matters
@@ -11,6 +11,7 @@ example.
 
 - [INVARIANTS.md](INVARIANTS.md) lists each invariant the verifier holds, traced to the code and tests that hold it.
 - [ATTESTATION-EXPORT.md](ATTESTATION-EXPORT.md) describes the verdict export as an in-toto Statement and as a DSSE envelope.
+- [PERFORMANCE.md](PERFORMANCE.md) reports release-mode throughput benchmarks for `paperproof-core`.
 - The decision record stands in [DECISIONS.md](../DECISIONS.md) at the repository root.
 
 ## Crate documentation
