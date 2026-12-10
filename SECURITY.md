@@ -2,12 +2,12 @@
 
 ## Supported Versions
 
-Security fixes land on the `0.2.x` release line.
+Security fixes land on the `0.3.x` release line.
 
 | Version | Supported |
 | --- | --- |
-| `0.2.x` | Yes |
-| `< 0.2.0` | No |
+| `0.3.x` | Yes |
+| `< 0.3.0` | No |
 
 ## Security Model
 

@@ -13,12 +13,13 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/david-engelmann/paperproof/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/david-engelmann/paperproof/actions/workflows/ci.yml)
 [![Docs & Verdict Studio](https://img.shields.io/github/actions/workflow/status/david-engelmann/paperproof/docs.yml?branch=main&style=flat-square&label=Handbook%20%2B%20WASM%20Studio)](https://david-engelmann.github.io/paperproof/)
 [![Crates.io](https://img.shields.io/crates/v/paperproof?style=flat-square)](https://crates.io/crates/paperproof)
+[![docs.rs](https://img.shields.io/docsrs/paperproof-core?style=flat-square)](https://docs.rs/paperproof-core)
 [![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square)](LICENSE)
 [![Runtime Deps](https://img.shields.io/badge/runtime%20deps-0%20(std%20only)-10b981?style=flat-square)](Cargo.toml)
 [![Rust 1.91+](https://img.shields.io/badge/rust-1.91%2B-orange?style=flat-square)](Cargo.toml)
 
 <p>
-  <a href="#install-v020">Install</a> ·
+  <a href="#install-v030">Install</a> ·
   <a href="https://david-engelmann.github.io/paperproof/playground/">WASM Verdict Studio</a> ·
   <a href="#60-second-quickstart">60-Second Quickstart</a> ·
   <a href="#empirically-measured-extraction">Empirical Corpora</a> ·
@@ -128,7 +129,7 @@ irm https://raw.githubusercontent.com/david-engelmann/paperproof/v0.3.0/install.
 **Homebrew:**
 
 ```sh
-brew install https://raw.githubusercontent.com/david-engelmann/paperproof/v0.3.0/packaging/homebrew/paperproof.rb
+brew install https://raw.githubusercontent.com/david-engelmann/paperproof/main/packaging/homebrew/paperproof.rb
 ```
 
 **Cargo / `cargo-binstall`:**

@@ -35,6 +35,18 @@ paperproof extract examples/unmarked/report.md --bundle examples/records/bundle
 
 `trusted` claims (explicit PRs, full SHAs, short commits, SHA-256 hashes, run tallies) govern the exit code; `provisional` claims (counts, bare `#N`) are printed for inspection without failing a run alone.
 
+## Verify google/anneal Lean 4 receipts
+
+```sh
+paperproof verify examples/anneal/report.md --bundle examples/anneal/bundle
+```
+
+`records/anneal-NAME.json` (`google/anneal` Receipt Schema v3) markers check `verdict` (`crate_verified`, `selected_unit_verified`, `failed`), `assumptions == N`, `sandbox` (`linux_bwrap`, `linux_landlock_seccomp`), and `input PATH sha256 == HEX` offline:
+
+- Overclaims against `selected_unit_verified` that omit selected units fail with `exit 1`.
+- Undisclosed `taint_reasons`, `elaboration_sandbox: "none"`, or `excluded_items` fail with `exit 3`.
+- Duplicate JSON keys at any depth, unknown `schema_version`, or missing required fields fail with `exit 2`.
+
 ## Inspect, doctor, and attest
 
 ```sh
