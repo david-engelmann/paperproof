@@ -1077,7 +1077,12 @@ mod tests {
         let clean = std::fs::read_to_string(example_dir.join("report.md")).unwrap();
         let v_clean = verify_report_source(&clean, &bundle, None);
         assert_eq!(v_clean.claims_checked(), 8);
-        assert_eq!(v_clean.exit_code(), 0, "clean results: {:?}", v_clean.results);
+        assert_eq!(
+            v_clean.exit_code(),
+            0,
+            "clean results: {:?}",
+            v_clean.results
+        );
 
         let overclaim = std::fs::read_to_string(example_dir.join("report-overclaim.md")).unwrap();
         let v_over = verify_report_source(&overclaim, &bundle, None);

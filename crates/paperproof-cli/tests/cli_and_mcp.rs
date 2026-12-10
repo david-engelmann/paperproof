@@ -296,7 +296,12 @@ fn anneal_examples_verify_overclaim_taint_sarif_dsse_and_inspect() {
     assert!(dsse_out.contains("application/vnd.in-toto+json"));
 
     let inspect = Command::new(bin())
-        .args(["inspect", "--bundle", "../../examples/anneal/bundle", "--json"])
+        .args([
+            "inspect",
+            "--bundle",
+            "../../examples/anneal/bundle",
+            "--json",
+        ])
         .output()
         .unwrap();
     assert_eq!(inspect.status.code(), Some(0));
