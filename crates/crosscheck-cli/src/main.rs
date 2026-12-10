@@ -56,6 +56,8 @@ use crosscheck_core::{
 /// RepoFacts supplied by the auditor's git, run against the
 /// repository bundled at `dir`.
 struct GitRepo {
+    /// Path of the bundled repository, either a git directory or a checkout
+    /// with a `.git` subdirectory.
     dir: PathBuf,
 }
 
@@ -88,6 +90,8 @@ impl GitRepo {
 }
 
 impl RepoFacts for GitRepo {
+    /// Asks `git rev-parse --verify --quiet SHA^{commit}` in the bundled
+    /// repository.
     fn resolves_to_commit(&self, sha: &str) -> Tri {
         let spec = format!("{sha}^{{commit}}");
         match self.run(&["rev-parse", "--verify", "--quiet", &spec]) {
@@ -97,6 +101,7 @@ impl RepoFacts for GitRepo {
         }
     }
 
+    /// Asks `git merge-base --is-ancestor` after both sides resolve as commits.
     fn is_ancestor(&self, anc: &str, desc: &str) -> Tri {
         if self.resolves_to_commit(anc) != Tri::Yes || self.resolves_to_commit(desc) != Tri::Yes {
             return Tri::Unknown;
@@ -108,6 +113,8 @@ impl RepoFacts for GitRepo {
         }
     }
 
+    /// Asks `git diff --name-only A B` and returns the paths, or None if git
+    /// fails.
     fn diff_files(&self, a: &str, b: &str) -> Option<Vec<String>> {
         let (code, out) = self.run(&["diff", "--name-only", a, b])?;
         if code != 0 {
@@ -122,19 +129,24 @@ impl RepoFacts for GitRepo {
     }
 }
 
+/// The limit line printed after a text verdict. It is also the `limit`
+/// field inside an exported Statement.
 const LIMIT_LINE: &str = "Note: crosscheck proves that cited spans exist, hashes match, counts \
 recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to.";
 
+/// The extra note printed after an extract-mode text verdict.
 const EXTRACT_LINE: &str = "Note: extraction checks the claim classes the measurements support, \
 each at its measured standing. The marker convention remains the complete path, and a claim \
 the bundle cannot answer is unverifiable, not false.";
 
+/// Prints the two usage lines to stderr and returns exit code 64.
 fn usage() -> ExitCode {
     eprintln!("usage: crosscheck verify REPORT --bundle DIR [--json] [--attest] [--attest-dsse]");
     eprintln!("       crosscheck extract REPORT --bundle DIR [--json] [--attest] [--attest-dsse]");
     ExitCode::from(64)
 }
 
+/// Escapes a string for inclusion in a JSON string value.
 fn json_escape(s: &str) -> String {
     let mut out = String::with_capacity(s.len());
     for c in s.chars() {
@@ -152,13 +164,20 @@ fn json_escape(s: &str) -> String {
 /// One verdict row for output. The extract mode's rows carry
 /// a class and a trust standing; the verify mode's do not.
 struct Row<'a> {
+    /// One-based line number of the claim in the report.
     line: usize,
+    /// The extract-mode class, such as `pr` or `tally`. None in verify mode.
     class: Option<&'a str>,
+    /// The extract-mode trust standing. None in verify mode.
     trust: Option<&'a str>,
+    /// How the claim came out.
     status: Status,
+    /// The short reason the command line prints.
     detail: &'a str,
 }
 
+/// Prints the verdict as one JSON object. `count_key` is `claims_checked`
+/// in verify mode and `claims_extracted` in extract mode.
 fn print_json(rows: &[Row], count_key: &str, count: usize, exit: i32) {
     let mut out = String::from("{\"claims\":[");
     for (n, r) in rows.iter().enumerate() {
@@ -182,6 +201,7 @@ fn print_json(rows: &[Row], count_key: &str, count: usize, exit: i32) {
     println!("{out}");
 }
 
+/// Prints one text line per claim.
 fn print_text(rows: &[Row]) {
     for r in rows {
         match (r.class, r.trust) {
@@ -198,21 +218,30 @@ fn print_text(rows: &[Row]) {
     }
 }
 
+/// The in-toto `predicateType` URL carried in every Statement.
 const PREDICATE_TYPE: &str = "https://github.com/david-engelmann/crosscheck/attestation/verdict/v1";
 
 /// One claim as the attestation carries it: the union of the
 /// two modes' per-claim fields, each present only where the
 /// mode has it.
 struct StmtClaim<'a> {
+    /// One-based line number of the claim in the report.
     line: usize,
+    /// The marker spec as written, in verify mode only.
     spec: Option<&'a str>,
+    /// The extract-mode class. None in verify mode.
     class: Option<&'a str>,
+    /// The extract-mode trust standing. None in verify mode.
     trust: Option<&'a str>,
+    /// How the claim came out.
     status: Status,
+    /// The short reason, as the text verdict prints it.
     detail: &'a str,
+    /// The bundled record the verdict rested on, when one was read.
     evidence: Option<&'a RecordEvidence>,
 }
 
+/// Renders one `RecordEvidence` value as a JSON object.
 fn evidence_json(ev: &RecordEvidence) -> String {
     let mut out = format!(
         "{{\"path\":\"{}\",\"sha256\":\"{}\",\"fields\":{{",
@@ -234,6 +263,8 @@ fn evidence_json(ev: &RecordEvidence) -> String {
     out
 }
 
+/// Renders the four-way status counts as a JSON object for the Statement
+/// summary.
 fn status_counts(statuses: &[Status]) -> String {
     let count = |want: Status| statuses.iter().filter(|s| **s == want).count();
     format!(
@@ -321,6 +352,7 @@ fn build_statement(stmt: &Statement) -> String {
     out
 }
 
+/// The DSSE `payloadType` for an in-toto Statement.
 const PAYLOAD_TYPE: &str = "application/vnd.in-toto+json";
 
 /// RFC 4648 base64, standard alphabet, with padding. The
@@ -374,6 +406,7 @@ fn render_attestation(statement: String, dsse: bool) -> String {
     }
 }
 
+/// Lifts verify-mode results into the Statement claim shape.
 fn verify_stmt_claims(results: &[ClaimResult]) -> Vec<StmtClaim<'_>> {
     results
         .iter()
@@ -389,6 +422,7 @@ fn verify_stmt_claims(results: &[ClaimResult]) -> Vec<StmtClaim<'_>> {
         .collect()
 }
 
+/// Lifts extract-mode results into the Statement claim shape.
 fn extract_stmt_claims(results: &[ExtractedResult]) -> Vec<StmtClaim<'_>> {
     results
         .iter()
@@ -404,6 +438,7 @@ fn extract_stmt_claims(results: &[ExtractedResult]) -> Vec<StmtClaim<'_>> {
         .collect()
 }
 
+/// Parses the arguments, runs verify or extract, and prints the verdict.
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let mode = args.first().map(String::as_str);

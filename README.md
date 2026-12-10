@@ -176,8 +176,10 @@ These tools each cover one part of an agent run's record.
 ## Documentation
 
 The [docs index](docs/README.md) lists the invariants, the design
-records, and the extraction measurement records. The
-[examples index](examples/README.md) lists every runnable example.
+records, the extraction measurement records, and how to build the
+crate documentation. The [examples index](examples/README.md) lists
+every runnable example. `cargo doc --workspace --no-deps --open`
+builds the rustdoc comments into browsable crate docs.
 
 ## License
 

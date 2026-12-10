@@ -191,6 +191,7 @@ pub enum RunFact {
 }
 
 impl RunFact {
+    /// The lowercase word a run log uses for this fact, such as `passed`.
     fn word(self) -> &'static str {
         match self {
             RunFact::Passed => "passed",
@@ -427,6 +428,7 @@ impl Verdict {
     }
 }
 
+/// Parses the text inside an `[evidence: ...]` marker into a [`Spec`].
 fn parse_spec(spec: &str) -> Result<Spec, String> {
     let spec = spec.trim();
     if let Some(path) = spec.strip_prefix("exists ") {
@@ -572,10 +574,12 @@ fn parse_spec(spec: &str) -> Result<Spec, String> {
     Err(format!("unrecognised evidence marker: {spec}"))
 }
 
+/// True when `s` is 7 to 40 ASCII hex characters.
 fn valid_sha(s: &str) -> bool {
     (7..=40).contains(&s.len()) && s.chars().all(|c| c.is_ascii_hexdigit())
 }
 
+/// Splits `LEFT == RIGHT` on the first ` == `.
 fn split_eq(rest: &str) -> Result<(String, String), String> {
     let (a, b) = rest
         .split_once(" == ")
@@ -583,6 +587,8 @@ fn split_eq(rest: &str) -> Result<(String, String), String> {
     Ok((a.trim().to_string(), b.trim().to_string()))
 }
 
+/// Reads a quoted string, then requires `sep` and returns the span and
+/// the remainder.
 fn split_quoted(rest: &str, sep: &str) -> Result<(String, String), String> {
     let (quoted, tail) = split_quoted_raw(rest)?;
     let tail = tail
@@ -591,12 +597,14 @@ fn split_quoted(rest: &str, sep: &str) -> Result<(String, String), String> {
     Ok((quoted, tail.trim().to_string()))
 }
 
+/// Reads a double-quoted string and returns it with the unparsed tail.
 fn split_quoted_raw(rest: &str) -> Result<(String, String), String> {
     let rest = rest.strip_prefix('"').ok_or("expected opening quote")?;
     let end = rest.find('"').ok_or("unterminated quoted string")?;
     Ok((rest[..end].to_string(), rest[end + 1..].to_string()))
 }
 
+/// Resolves `cited` inside `bundle`, refusing absolute paths and `..`.
 fn contained(bundle: &Path, cited: &str) -> Result<PathBuf, String> {
     let rel = Path::new(cited);
     if rel.is_absolute()
@@ -612,6 +620,8 @@ fn contained(bundle: &Path, cited: &str) -> Result<PathBuf, String> {
     Ok(bundle.join(rel))
 }
 
+/// Reads the cited file from the bundle. A path that leaves the bundle is
+/// malformed. A missing or unreadable file is unverifiable.
 fn read_cited(bundle: &Path, cited: &str) -> Result<Vec<u8>, (Status, String)> {
     let path = contained(bundle, cited).map_err(|e| (Status::Malformed, e))?;
     if !path.is_file() {
@@ -620,6 +630,8 @@ fn read_cited(bundle: &Path, cited: &str) -> Result<Vec<u8>, (Status, String)> {
     std::fs::read(&path).map_err(|e| (Status::Unverifiable, format!("cited file unreadable: {e}")))
 }
 
+/// Checks a commit, ancestor, or diff claim against `repo`. Missing or
+/// unusable repository facts come out unverifiable.
 fn check_git(spec: &Spec, repo: Option<&dyn RepoFacts>) -> (Status, String) {
     let Some(repo) = repo else {
         return (
@@ -727,6 +739,7 @@ enum FlatVal {
     Num(String),
 }
 
+/// Reads a top-level JSON field from a flat record, keeping its type.
 fn flat_field(text: &str, key: &str) -> Option<FlatVal> {
     let needle = format!("\"{key}\"");
     let at = text.find(&needle)? + needle.len();
@@ -760,6 +773,7 @@ fn flat_field(text: &str, key: &str) -> Option<FlatVal> {
     }
 }
 
+/// Reads a top-level JSON field as a string, if it is one.
 fn flat_str(text: &str, key: &str) -> Option<String> {
     match flat_field(text, key) {
         Some(FlatVal::Str(s)) => Some(s),
@@ -785,6 +799,7 @@ pub(crate) fn parse_pr_record(bytes: &[u8]) -> Option<(u64, String, bool)> {
     Some((rec_num, state, merged))
 }
 
+/// Checks a pull request claim against the bytes of `records/pr-N.json`.
 fn check_pr_record(
     cited: &str,
     bytes: &[u8],
@@ -829,6 +844,7 @@ fn check_pr_record(
     (status, detail, evidence)
 }
 
+/// Checks a CI claim against the bytes of `records/ci-SHA.json`.
 fn check_ci_record(
     cited: &str,
     bytes: &[u8],
@@ -899,6 +915,8 @@ fn check_record_claim(spec: &Spec, bundle: &Path) -> (Status, String, Option<Rec
     }
 }
 
+/// Checks one already-parsed [`Spec`] against the bundle and optional
+/// repository.
 fn check(
     spec: &Spec,
     bundle: &Path,

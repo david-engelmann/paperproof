@@ -11,6 +11,7 @@ real run.
 | [records](records/README.md) | Test log tallies, a pull request record, a CI record, and claims the bundle cannot answer | 0, then 3 |
 | [git](git/README.md) | Commit, ancestry, and diff claims over a repository built by a script | 1 |
 | [unmarked](unmarked/README.md) | The extract mode over a report with no evidence markers | 3 |
+| [mixed](mixed/README.md) | A single report with a passing digest, a contradicted count, and a missing file | 1 |
 
 The exit code is the verdict. 0 means every checkable claim verified, 1
 means at least one claim is contradicted, 2 means the report or bundle

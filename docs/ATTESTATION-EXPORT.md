@@ -55,20 +55,20 @@ type, not a renamed one (DECISIONS.md D22).
 
 The predicate body carries the verdict:
 
-- `tool` — the crosscheck name and version that produced it.
-- `mode` — `verify` or `extract`.
-- `exitCode` — the D5 exit code, carried as data.
-- `summary` — the claim counts by status. In extract mode the
+- `tool` is the crosscheck name and version that produced it.
+- `mode` is `verify` or `extract`.
+- `exitCode` is the D5 exit code, carried as data.
+- `summary` is the claim counts by status. In extract mode the
   counts split by trust, trusted and provisional.
-- `claims` — one entry per claim, in line order, with the
+- `claims` lists one entry per claim, in line order, with the
   line, the marker spec in verify mode or the class and trust
   in extract mode, the status, and the detail text the CLI
   printed.
-- `bundle` — the bundle manifest digest and, when the bundle
+- `bundle` is the bundle manifest digest and, when the bundle
   carries a repository, the git head the git claims resolved
   against. This pins the evidence set the verdict rested on
   without making the bundle itself a subject.
-- `limit` — the semantic limit line, carried verbatim, so the
+- `limit` is the semantic limit line, carried verbatim, so the
   attestation cannot be read as claiming more than the tool
   claims.
 

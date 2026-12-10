@@ -2,13 +2,23 @@
 
 This directory holds the reference and the records behind crosscheck.
 The command line usage and a runnable example stand in the
-[repository README](../README.md).
+[repository README](../README.md). [BRIEF.md](BRIEF.md) is a short
+talking point that states the problem, why a second check matters
+now, how the tool works, and the results of running every committed
+example.
 
 ## Reference
 
 - [INVARIANTS.md](INVARIANTS.md) lists each invariant the verifier holds, traced to the code and tests that hold it.
 - [ATTESTATION-EXPORT.md](ATTESTATION-EXPORT.md) describes the verdict export as an in-toto Statement and as a DSSE envelope.
 - The decision record stands in [DECISIONS.md](../DECISIONS.md) at the repository root.
+
+## Crate documentation
+
+The public types and functions of the core crate, and the command line
+helpers, are documented in rustdoc comments. From the repository root,
+`cargo doc --workspace --no-deps --open` builds that documentation and
+opens it.
 
 ## Examples and media
 
