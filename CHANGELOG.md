@@ -2,6 +2,13 @@
 
 All notable changes to `paperproof` are documented in this file.
 
+## [0.3.0] - 2026-12-10
+
+### Added
+- **Offline `google/anneal` Receipt Schema v3 Verifier (`paperproof_core::anneal`)**: Added four evidence markers reading bundled `records/anneal-NAME.json` snapshots without spawning `anneal` or touching the network: `[evidence: anneal NAME verdict == crate_verified|selected_unit_verified|failed]`, `[evidence: anneal NAME assumptions == N]`, `[evidence: anneal NAME sandbox == linux_bwrap|linux_landlock_seccomp]`, and `[evidence: anneal NAME input PATH sha256 == HEX]`.
+- **Fail-Closed Receipt Parser & Scope/Taint Rules**: Enforced strict RFC 8259 parsing (rejecting duplicate JSON keys at any depth, unknown `schema_version`, and missing required fields with exit `2`), overclaim rejection (exit `1` when claiming crate/module verification against `selected_unit_verified` without naming the selected units), and taint/exclusion gating (exit `3` when non-empty `taint_reasons`, `elaboration_sandbox: "none"`, or `excluded_items` are not stated on the claim line).
+- **Real `cargo-anneal 0.2.0-alpha.17` Fixtures & Playground Preset**: Added `examples/anneal/` with reproducible `generate-fixtures.sh` and real x86-64 Linux receipts (`pass`, `scoped`, `fail`, `tainted`, `excluded`), CLI `inspect` `anneal_records` inventory, and WASM Verdict Studio preset `anneal-receipt`.
+
 ## [0.2.0] - 2026-12-09
 
 ### Added

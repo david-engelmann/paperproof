@@ -265,8 +265,11 @@ fn build_presets() -> Vec<PresetSpec> {
     let pr_merged = r#"{"number":41,"state":"closed","merged":true}"#;
     let pr_open = r#"{"number":41,"state":"open","merged":false}"#;
     let ci_ok = r#"{"head_sha":"0d1b555197dae32f1a1eda65898765d72513792f","status":"completed","conclusion":"success"}"#;
-    let artifact_bytes = "release binary checksum artifact v0.2.0\n";
+    let artifact_bytes = "release binary checksum artifact v0.3.0\n";
     let artifact_sha = sha256_hex(artifact_bytes.as_bytes());
+    let anneal_pass = r#"{"schema_version":3,"status":"crate_verified","taint_reasons":[],"elaboration_sandbox":"linux_bwrap","scope":{"kind":"crate"},"selected":[{"def_id":3,"path":"zero","body_index":0}],"sources":[{"relative_path":"lib.rs","sha256":"22208c25edd0603c10494c6e01e3b98045cf9b5fe3cd51f48f323428dc630dfc"}],"assumptions":["faithful pinned compiler capture","experimental pointer-free MIR semantics","Lean kernel and admitted foundation","intact compiler and verification environment"]}"#;
+    let anneal_scoped = r#"{"schema_version":3,"status":"selected_unit_verified","taint_reasons":[],"elaboration_sandbox":"linux_bwrap","scope":{"kind":"selected_unit","roots":["zero"]},"selected":[{"def_id":3,"path":"zero","body_index":0}],"sources":[{"relative_path":"lib.rs","sha256":"22208c25edd0603c10494c6e01e3b98045cf9b5fe3cd51f48f323428dc630dfc"}],"assumptions":["faithful pinned compiler capture","experimental pointer-free MIR semantics","Lean kernel and admitted foundation","intact compiler and verification environment"]}"#;
+    let anneal_tainted = r#"{"schema_version":3,"status":"tainted_selected_unit_verified","taint_reasons":["unsandboxed_elaboration"],"elaboration_sandbox":"none","scope":{"kind":"selected_unit","roots":["zero"]},"selected":[{"def_id":3,"path":"zero","body_index":0}],"sources":[{"relative_path":"lib.rs","sha256":"22208c25edd0603c10494c6e01e3b98045cf9b5fe3cd51f48f323428dc630dfc"}],"assumptions":["faithful pinned compiler capture","experimental pointer-free MIR semantics","Lean kernel and admitted foundation","intact compiler and verification environment"]}"#;
 
     vec![
         PresetSpec {
@@ -375,10 +378,29 @@ fn build_presets() -> Vec<PresetSpec> {
                 .to_string(),
             bundle_json: "{\"files\":{},\"repo\":{\"head\":\"0d1b555197dae32f1a1eda65898765d72513792f\",\"commits\":[\"c4d71fb82be30000000000000000000000000000\",\"0d1b555197dae32f1a1eda65898765d72513792f\"],\"parents\":{\"0d1b555197dae32f1a1eda65898765d72513792f\":[\"c4d71fb82be30000000000000000000000000000\"]},\"diffs\":{\"c4d71fb82be30000000000000000000000000000..0d1b555197dae32f1a1eda65898765d72513792f\":[\"src/lib.rs\",\"README.md\"]}}}".to_string(),
         },
+        PresetSpec {
+            id: "anneal-receipt",
+            title: "7. Anneal Lean 4 Receipt v3",
+            badge: "EXIT 1",
+            summary: "Verifies Receipt Schema v3 snapshots: catches crate overclaim on selected_unit_verified and flags undisclosed unsandboxed taint.",
+            mode: "verify",
+            report: "# Formal Verification Summary\n\n\
+                     - CLAIM: crate release proof passed [evidence: anneal pass verdict == crate_verified]\n\
+                     - CLAIM: sandbox is Linux bubblewrap [evidence: anneal pass sandbox == linux_bwrap]\n\
+                     - CLAIM: the entire crate is verified sound [evidence: anneal scoped verdict == selected_unit_verified]\n\
+                     - CLAIM: function zero passed cleanly [evidence: anneal tainted verdict == selected_unit_verified]\n"
+                .to_string(),
+            bundle_json: format!(
+                "{{\"files\":{{\"records/anneal-pass.json\":\"{}\",\"records/anneal-scoped.json\":\"{}\",\"records/anneal-tainted.json\":\"{}\"}}}}",
+                json_escape(anneal_pass),
+                json_escape(anneal_scoped),
+                json_escape(anneal_tainted),
+            ),
+        },
     ]
 }
 
-/// Returns a JSON array of the 6 built-in interactive Verdict Studio presets.
+/// Returns a JSON array of the 7 built-in interactive Verdict Studio presets.
 #[wasm_bindgen]
 pub fn presets_json() -> String {
     let presets = build_presets();
@@ -405,7 +427,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn all_six_presets_verify_to_expected_exit_codes() {
+    fn all_seven_presets_verify_to_expected_exit_codes() {
         let expected = [
             ("clean-release", 0),
             ("count-quote-lie", 1),
@@ -413,6 +435,7 @@ mod tests {
             ("missing-evidence", 3),
             ("unmarked-prose", 3),
             ("git-diff-violation", 1),
+            ("anneal-receipt", 1),
         ];
         let presets = build_presets();
         assert_eq!(presets.len(), expected.len());
@@ -439,6 +462,6 @@ mod tests {
     fn presets_json_parses_cleanly() {
         let raw = presets_json();
         let parsed = Json::parse(&raw).expect("valid presets JSON");
-        assert_eq!(parsed.as_arr().unwrap().len(), 6);
+        assert_eq!(parsed.as_arr().unwrap().len(), 7);
     }
 }

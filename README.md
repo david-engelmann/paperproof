@@ -68,7 +68,18 @@ Real output captured from the `paperproof` binary across four scenarios: catchin
 | **Literal / prefix count** | `[evidence: count "^- " in PATH == N]` | Counts literal matches (with optional `^` line-start anchor) in linear time, zero regex ReDoS |
 | **Test log tallies** | `[evidence: run FACT in PATH == N]` | Reads the last `passed`, `failed`, `skipped`, or `exit` tally recorded in cited log (`D14`) |
 | **Host PR & CI state** | `[evidence: pr N state == merged]`, `[evidence: ci SHA state == success]` | Reads flat bundled snapshots under `records/pr-N.json` and `records/ci-SHA.json`, never network |
+| **Anneal Lean 4 receipt** | `[evidence: anneal NAME verdict == crate_verified\|selected_unit_verified\|failed]`, `assumptions == N`, `sandbox == linux_bwrap\|linux_landlock_seccomp`, `input PATH sha256 == HEX` | Reads `records/anneal-NAME.json` (`google/anneal` Schema v3) offline; catches crate/module overclaims on `selected_unit_verified` (`exit 1`), gates undisclosed taint/`none` sandbox/`excluded_items` (`exit 3`), and fails closed on unknown `schema_version`, duplicate JSON keys, or missing fields (`exit 2`). See [`examples/anneal/`](examples/anneal/README.md). |
 | **Git commits & diffs** | `[evidence: commit SHA]`, `ancestor A of B`, `diff A..B files == N`, `touches PATH` | Runs read-only `git -C <bundle>/repo` subcommands against hex-validated commit IDs (`INV-1`) |
+
+### Exit Codes (`D5`, precedence `1 > 3 > 2`)
+
+| Exit Code | Meaning | Triggers |
+| --- | --- | --- |
+| `0` | Verified | All checked (or trusted extracted) claims match evidence on disk |
+| `1` | Contradicted | Disk/log/record/receipt mismatch, or `anneal` crate/module overclaim against `selected_unit_verified` without naming selected units |
+| `3` | Unverifiable | Missing file/log/record/repo, or `anneal` receipt with undisclosed `taint_reasons`, `elaboration_sandbox: "none"`, or `excluded_items` |
+| `2` | Malformed | Missing/bad marker syntax, escaping path (`INV-5`), or invalid/duplicate-key/wrong-`schema_version`/incomplete `anneal` JSON receipt |
+| `64` / `66` | CLI Usage / I/O | Invalid CLI flags (`64`) or unreadable input report/bundle directory (`66`) |
 
 <br>
 
@@ -100,24 +111,24 @@ Most agent reports arrive as unmarked prose without explicit `[evidence: ...]` t
 | **Corpus v3** (`EXTRACTION-V3`) | 35 reports, 365 KB, 694 claims | `pr explicit` 0.0% (0/36), `commit` 0.0% (0/149), `gitsha` 0.0% (0/36), `hash256` 0.0% (0/4), `tally` 0.0% (0/168), `count` 2.6% (provisional), `pr bare` 26.1% (0/51 non-issue vs 18/18 issue-audit) |
 | **Live Fleet Field Runs** | 72 field runs (`docs/field-runs/`) | Over `1,335` claims extracted across real coding agent runs; `0` contradicted |
 
-## Install `v0.2.0`
+## Install `v0.3.0`
 
 **macOS / Linux (SHA-256 verified shell installer):**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/david-engelmann/paperproof/v0.2.0/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/david-engelmann/paperproof/v0.3.0/install.sh | sh
 ```
 
 **Windows PowerShell (SHA-256 verified installer):**
 
 ```powershell
-irm https://raw.githubusercontent.com/david-engelmann/paperproof/v0.2.0/install.ps1 | iex
+irm https://raw.githubusercontent.com/david-engelmann/paperproof/v0.3.0/install.ps1 | iex
 ```
 
 **Homebrew:**
 
 ```sh
-brew install https://raw.githubusercontent.com/david-engelmann/paperproof/v0.2.0/packaging/homebrew/paperproof.rb
+brew install https://raw.githubusercontent.com/david-engelmann/paperproof/v0.3.0/packaging/homebrew/paperproof.rb
 ```
 
 **Cargo / `cargo-binstall`:**
@@ -131,7 +142,7 @@ cargo install paperproof
 **GitHub Action:**
 
 ```yaml
-- uses: david-engelmann/paperproof@v0.2.0
+- uses: david-engelmann/paperproof@v0.3.0
   with:
     report: REPORT.md
     bundle: evidence-bundle
@@ -182,7 +193,7 @@ git_head: absent
 
 Because `paperproof-core` is 100% pure Rust `std` with zero process spawning and zero I/O requirements (`BundleSource` / `MemoryBundle` / `MemoryRepo`), it compiles cleanly to `wasm32-unknown-unknown`.
 
-Open **[david-engelmann.github.io/paperproof/playground/](https://david-engelmann.github.io/paperproof/playground/)** to edit reports, toggle `verify` vs `extract`, switch across 6 curated presets (`clean-release`, `count-quote-lie`, `record-log-forgery`, `missing-evidence`, `unmarked-prose`, `git-diff-violation`), and inspect live `in-toto` DSSE attestations locally in your browser.
+Open **[david-engelmann.github.io/paperproof/playground/](https://david-engelmann.github.io/paperproof/playground/)** to edit reports, toggle `verify` vs `extract`, switch across 7 curated presets (`clean-release`, `count-quote-lie`, `record-log-forgery`, `missing-evidence`, `unmarked-prose`, `git-diff-violation`, `anneal-receipt`), and inspect live `in-toto` DSSE attestations locally in your browser.
 
 ## MCP Server & Agent Plugins
 

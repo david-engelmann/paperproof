@@ -10,6 +10,7 @@ bundle/
   records/
     pr-41.json             # host pull request snapshot (never fetched over network)
     ci-<commit-sha>.json   # host CI run snapshot (never fetched over network)
+    anneal-<name>.json     # google/anneal Receipt Schema v3 snapshot (never spawns anneal)
   repo/                    # optional git working tree or bare repository
 ```
 

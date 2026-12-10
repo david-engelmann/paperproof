@@ -17,13 +17,17 @@
 //! - `[evidence: run FACT in PATH == N]`
 //! - `[evidence: pr N state == merged]` or `== open`
 //! - `[evidence: ci SHA state == success]` or `== failure`
+//! - `[evidence: anneal NAME verdict == crate_verified|selected_unit_verified|failed]`
+//! - `[evidence: anneal NAME assumptions == N]`
+//! - `[evidence: anneal NAME sandbox == linux_bwrap|linux_landlock_seccomp]`
+//! - `[evidence: anneal NAME input PATH sha256 == HEX]`
 //!
 //! A run fact is one of passed, failed, skipped, or exit, checked
 //! against the tallies recorded in the cited log. The last tally
 //! of that fact in the log is the record. A fact the log does not
 //! record leaves the claim unverifiable; a tally that disagrees
-//! contradicts it (DECISIONS.md D14). Pull request and CI claims
-//! check against flat records the bundle carries under `records/`.
+//! contradicts it (DECISIONS.md D14). Pull request, CI, and Anneal
+//! claims check against flat snapshots the bundle carries under `records/`.
 //! A missing record is unverifiable, never a pass.
 //!
 //! The git forms check against the repository the bundle carries,
@@ -68,9 +72,12 @@
 //! std::fs::remove_dir_all(&bundle).unwrap();
 //! ```
 
+pub mod anneal;
 pub mod attest;
 pub mod extract;
 pub mod sha256;
+
+pub use anneal::AnnealVerdict;
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::path::{Component, Path, PathBuf};
@@ -174,6 +181,42 @@ pub enum Spec {
         /// The head commit the run was for, 7 to 40 hex characters.
         sha: String,
         /// Either `success` or `failure`.
+        want: String,
+    },
+    /// The bundled `google/anneal` Receipt Schema v3 snapshot records the stated verdict.
+    /// `[evidence: anneal NAME verdict == crate_verified|selected_unit_verified|failed]`,
+    /// read from `records/anneal-NAME.json`.
+    AnnealVerdict {
+        /// Snapshot identifier matching `records/anneal-NAME.json`.
+        name: String,
+        /// Expected base verdict.
+        want: AnnealVerdict,
+    },
+    /// The bundled `google/anneal` Receipt Schema v3 snapshot lists `N` assumptions.
+    /// `[evidence: anneal NAME assumptions == N]`, read from `records/anneal-NAME.json`.
+    AnnealAssumptions {
+        /// Snapshot identifier matching `records/anneal-NAME.json`.
+        name: String,
+        /// Expected number of entries in `assumptions`.
+        want: u64,
+    },
+    /// The bundled `google/anneal` Receipt Schema v3 snapshot ran Lean inside the named sandbox.
+    /// `[evidence: anneal NAME sandbox == linux_bwrap|linux_landlock_seccomp]`,
+    /// read from `records/anneal-NAME.json`.
+    AnnealSandbox {
+        /// Snapshot identifier matching `records/anneal-NAME.json`.
+        name: String,
+        /// Expected `elaboration_sandbox` backend (`linux_bwrap` or `linux_landlock_seccomp`).
+        want: String,
+    },
+    /// The bundled `google/anneal` Receipt Schema v3 snapshot pins the named input source digest.
+    /// `[evidence: anneal NAME input PATH sha256 == HEX]`, read from `records/anneal-NAME.json`.
+    AnnealInputSha256 {
+        /// Snapshot identifier matching `records/anneal-NAME.json`.
+        name: String,
+        /// Bundle/receipt relative source path matching `sources[].relative_path`.
+        path: String,
+        /// Expected 64-character lowercase SHA-256 hex digest.
         want: String,
     },
 }
@@ -575,6 +618,72 @@ fn parse_spec(spec: &str) -> Result<Spec, String> {
         }
         return Ok(Spec::CiState { sha, want });
     }
+    if let Some(rest) = spec.strip_prefix("anneal ") {
+        let trimmed = rest.trim();
+        let (raw_name, tail) = trimmed
+            .split_once(char::is_whitespace)
+            .ok_or("anneal marker missing predicate after receipt name")?;
+        let name = anneal::valid_anneal_name(raw_name)?;
+        let tail = tail.trim_start();
+        if let Some(after) = tail.strip_prefix("verdict") {
+            let after = after.trim_start();
+            let rhs = after
+                .strip_prefix("==")
+                .ok_or("anneal verdict marker missing '=='")?
+                .trim();
+            let want = match rhs {
+                "crate_verified" => AnnealVerdict::CrateVerified,
+                "selected_unit_verified" => AnnealVerdict::SelectedUnitVerified,
+                "failed" => AnnealVerdict::Failed,
+                _ => return Err(format!("unknown anneal verdict: {rhs}")),
+            };
+            return Ok(Spec::AnnealVerdict { name, want });
+        }
+        if let Some(after) = tail.strip_prefix("assumptions") {
+            let after = after.trim_start();
+            let rhs = after
+                .strip_prefix("==")
+                .ok_or("anneal assumptions marker missing '=='")?
+                .trim();
+            let want = rhs
+                .parse::<u64>()
+                .map_err(|_| "anneal assumptions count is not a number".to_string())?;
+            return Ok(Spec::AnnealAssumptions { name, want });
+        }
+        if let Some(after) = tail.strip_prefix("sandbox") {
+            let after = after.trim_start();
+            let rhs = after
+                .strip_prefix("==")
+                .ok_or("anneal sandbox marker missing '=='")?
+                .trim();
+            if rhs != "linux_bwrap" && rhs != "linux_landlock_seccomp" {
+                return Err(format!(
+                    "unknown or unpermitted anneal sandbox target: {rhs}"
+                ));
+            }
+            return Ok(Spec::AnnealSandbox {
+                name,
+                want: rhs.to_string(),
+            });
+        }
+        if let Some(after) = tail.strip_prefix("input ") {
+            let (left, rhs) = split_eq(after)?;
+            let raw_path = left
+                .strip_suffix(" sha256")
+                .ok_or("anneal input marker missing ' sha256'")?
+                .trim();
+            let path = validate_rel_path(raw_path)?;
+            if rhs.len() != 64 || !rhs.chars().all(|c| c.is_ascii_hexdigit()) {
+                return Err("anneal input sha256 value is not 64 hex characters".to_string());
+            }
+            return Ok(Spec::AnnealInputSha256 {
+                name,
+                path,
+                want: rhs.to_ascii_lowercase(),
+            });
+        }
+        return Err(format!("unknown anneal marker clause: {tail}"));
+    }
     Err(format!("unrecognised evidence marker: {spec}"))
 }
 
@@ -652,6 +761,16 @@ pub trait BundleSource {
             Err(e) => Err(e),
         }
     }
+}
+
+/// Normalizes a relative path string with `/` separators and without leading `./`.
+pub(crate) fn normalize_rel_path(raw: &str) -> String {
+    validate_rel_path(raw).unwrap_or_else(|_| {
+        raw.trim()
+            .replace('\\', "/")
+            .trim_start_matches("./")
+            .to_string()
+    })
 }
 
 /// Validates and normalizes a bundle-relative path using `/` separators.
@@ -1183,6 +1302,7 @@ fn check_ci_record(
 /// bytes the verdict rests on: one read, both outcomes.
 fn check_record_claim(
     spec: &Spec,
+    claim_prose: &str,
     bundle: &dyn BundleSource,
 ) -> (Status, String, Option<RecordEvidence>) {
     match spec {
@@ -1203,6 +1323,54 @@ fn check_record_claim(
                 Err(e) => (e.0, e.1, None),
             }
         }
+        Spec::AnnealVerdict { name, want } => {
+            let cited = format!("records/anneal-{name}.json");
+            match read_cited_source(bundle, &cited) {
+                Ok(bytes) => anneal::check_anneal_receipt(
+                    &cited,
+                    &bytes,
+                    claim_prose,
+                    anneal::AnnealCheck::Verdict(*want),
+                ),
+                Err(e) => (e.0, e.1, None),
+            }
+        }
+        Spec::AnnealAssumptions { name, want } => {
+            let cited = format!("records/anneal-{name}.json");
+            match read_cited_source(bundle, &cited) {
+                Ok(bytes) => anneal::check_anneal_receipt(
+                    &cited,
+                    &bytes,
+                    claim_prose,
+                    anneal::AnnealCheck::Assumptions(*want),
+                ),
+                Err(e) => (e.0, e.1, None),
+            }
+        }
+        Spec::AnnealSandbox { name, want } => {
+            let cited = format!("records/anneal-{name}.json");
+            match read_cited_source(bundle, &cited) {
+                Ok(bytes) => anneal::check_anneal_receipt(
+                    &cited,
+                    &bytes,
+                    claim_prose,
+                    anneal::AnnealCheck::Sandbox(want),
+                ),
+                Err(e) => (e.0, e.1, None),
+            }
+        }
+        Spec::AnnealInputSha256 { name, path, want } => {
+            let cited = format!("records/anneal-{name}.json");
+            match read_cited_source(bundle, &cited) {
+                Ok(bytes) => anneal::check_anneal_receipt(
+                    &cited,
+                    &bytes,
+                    claim_prose,
+                    anneal::AnnealCheck::InputSha256 { path, want },
+                ),
+                Err(e) => (e.0, e.1, None),
+            }
+        }
         _ => (
             Status::Malformed,
             "internal error: not a record-backed claim".to_string(),
@@ -1215,6 +1383,7 @@ fn check_record_claim(
 /// repository.
 fn check(
     spec: &Spec,
+    claim_prose: &str,
     bundle: &dyn BundleSource,
     repo: Option<&dyn RepoFacts>,
 ) -> (Status, String, Option<RecordEvidence>) {
@@ -1318,8 +1487,13 @@ fn check(
             }
             Err(e) => e,
         },
-        Spec::PrState { .. } | Spec::CiState { .. } => {
-            return check_record_claim(spec, bundle);
+        Spec::PrState { .. }
+        | Spec::CiState { .. }
+        | Spec::AnnealVerdict { .. }
+        | Spec::AnnealAssumptions { .. }
+        | Spec::AnnealSandbox { .. }
+        | Spec::AnnealInputSha256 { .. } => {
+            return check_record_claim(spec, claim_prose, bundle);
         }
         Spec::Commit { .. }
         | Spec::Ancestor { .. }
@@ -1358,12 +1532,13 @@ pub fn verify_report_source(
             continue;
         }
         let line_no = idx + 1;
-        let marker = line.rfind("[evidence:").and_then(|start| {
+        let parsed = line.rfind("[evidence:").and_then(|start| {
             line[start..]
                 .strip_prefix("[evidence:")
                 .and_then(|s| s.strip_suffix(']'))
+                .map(|spec_text| (line["- CLAIM:".len()..start].trim(), spec_text))
         });
-        let result = match marker {
+        let result = match parsed {
             None => ClaimResult {
                 line: line_no,
                 status: Status::Malformed,
@@ -1371,9 +1546,9 @@ pub fn verify_report_source(
                 spec: None,
                 evidence: None,
             },
-            Some(spec_text) => match parse_spec(spec_text) {
+            Some((claim_prose, spec_text)) => match parse_spec(spec_text) {
                 Ok(spec) => {
-                    let (status, detail, evidence) = check(&spec, bundle, repo);
+                    let (status, detail, evidence) = check(&spec, claim_prose, bundle, repo);
                     ClaimResult {
                         line: line_no,
                         status,

@@ -12,6 +12,7 @@ real run.
 | [git](git/README.md) | Commit, ancestry, and diff claims over a repository built by a script | 1 |
 | [unmarked](unmarked/README.md) | The extract mode over a report with no evidence markers | 3 |
 | [mixed](mixed/README.md) | A single report with a passing digest, a contradicted count, and a missing file | 1 |
+| [anneal](anneal/README.md) | Offline `google/anneal` Receipt Schema v3 checks (pass, overclaim, taint, exclusions, failed) | 0, 1, 3 |
 
 The exit code is the verdict. 0 means every checkable claim verified, 1
 means at least one claim is contradicted, 2 means the report or bundle
@@ -37,5 +38,5 @@ shapes.
 
 ```console
 $ ./target/debug/paperproof verify examples/quickstart/report.md --bundle examples/quickstart/bundle --attest
-{"_type":"https://in-toto.io/Statement/v1","subject":[{"name":"examples/quickstart/report.md","digest":{"sha256":"8fa3b5d53ab813b759121091d9e5dd4cb35420ca5632cd09037ea2859747dceb"}}],"predicateType":"https://github.com/david-engelmann/crosscheck/attestation/verdict/v1","predicate":{"tool":{"name":"paperproof","version":"0.2.0"},"mode":"verify","exitCode":0,"summary":{"verified":4,"contradicted":0,"unverifiable":0,"malformed":0},"claims":[{"line":5,"spec":"exists notes.txt","status":"OK","detail":"exists"},{"line":6,"spec":"quote \"changelog updated\" in notes.txt","status":"OK","detail":"span found verbatim"},{"line":7,"spec":"count \"^- \" in notes.txt == 3","status":"OK","detail":"count 3"},{"line":8,"spec":"sha256 notes.txt == 121cc6cbe26f38bdb6b09b66e3e026b072d5d54e97c1737872a8f60093c31bd1","status":"OK","detail":"sha256 matches"}],"limit":"Note: paperproof proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to."}}
+{"_type":"https://in-toto.io/Statement/v1","subject":[{"name":"examples/quickstart/report.md","digest":{"sha256":"8fa3b5d53ab813b759121091d9e5dd4cb35420ca5632cd09037ea2859747dceb"}}],"predicateType":"https://github.com/david-engelmann/crosscheck/attestation/verdict/v1","predicate":{"tool":{"name":"paperproof","version":"0.3.0"},"mode":"verify","exitCode":0,"summary":{"verified":4,"contradicted":0,"unverifiable":0,"malformed":0},"claims":[{"line":5,"spec":"exists notes.txt","status":"OK","detail":"exists"},{"line":6,"spec":"quote \"changelog updated\" in notes.txt","status":"OK","detail":"span found verbatim"},{"line":7,"spec":"count \"^- \" in notes.txt == 3","status":"OK","detail":"count 3"},{"line":8,"spec":"sha256 notes.txt == 121cc6cbe26f38bdb6b09b66e3e026b072d5d54e97c1737872a8f60093c31bd1","status":"OK","detail":"sha256 matches"}],"limit":"Note: paperproof proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to."}}
 ```
