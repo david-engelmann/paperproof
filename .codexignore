@@ -1,0 +1,9 @@
+target/
+playground/target/
+tools/render_assets/target/
+docs/field-runs/
+docs/m1/
+docs/m2/
+docs/m3/
+docs/m4/
+docs/v3/

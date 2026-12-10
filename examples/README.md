@@ -23,7 +23,7 @@ does not carry.
 Adding `--json` prints the same verdict as one JSON object.
 
 ```console
-$ ./target/debug/crosscheck verify examples/quickstart/report.md --bundle examples/quickstart/bundle --json
+$ ./target/debug/paperproof verify examples/quickstart/report.md --bundle examples/quickstart/bundle --json
 {"claims":[{"line":5,"status":"OK","detail":"exists"},{"line":6,"status":"OK","detail":"span found verbatim"},{"line":7,"status":"OK","detail":"count 3"},{"line":8,"status":"OK","detail":"sha256 matches"}],"claims_checked":4,"exit_code":0}
 ```
 
@@ -36,6 +36,6 @@ wraps that statement in a DSSE envelope with an empty signatures array.
 shapes.
 
 ```console
-$ ./target/debug/crosscheck verify examples/quickstart/report.md --bundle examples/quickstart/bundle --attest
-{"_type":"https://in-toto.io/Statement/v1","subject":[{"name":"examples/quickstart/report.md","digest":{"sha256":"8fa3b5d53ab813b759121091d9e5dd4cb35420ca5632cd09037ea2859747dceb"}}],"predicateType":"https://github.com/david-engelmann/crosscheck/attestation/verdict/v1","predicate":{"tool":{"name":"crosscheck","version":"0.1.0"},"mode":"verify","exitCode":0,"summary":{"verified":4,"contradicted":0,"unverifiable":0,"malformed":0},"claims":[{"line":5,"spec":"exists notes.txt","status":"OK","detail":"exists"},{"line":6,"spec":"quote \"changelog updated\" in notes.txt","status":"OK","detail":"span found verbatim"},{"line":7,"spec":"count \"^- \" in notes.txt == 3","status":"OK","detail":"count 3"},{"line":8,"spec":"sha256 notes.txt == 121cc6cbe26f38bdb6b09b66e3e026b072d5d54e97c1737872a8f60093c31bd1","status":"OK","detail":"sha256 matches"}],"limit":"Note: crosscheck proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to."}}
+$ ./target/debug/paperproof verify examples/quickstart/report.md --bundle examples/quickstart/bundle --attest
+{"_type":"https://in-toto.io/Statement/v1","subject":[{"name":"examples/quickstart/report.md","digest":{"sha256":"8fa3b5d53ab813b759121091d9e5dd4cb35420ca5632cd09037ea2859747dceb"}}],"predicateType":"https://github.com/david-engelmann/crosscheck/attestation/verdict/v1","predicate":{"tool":{"name":"paperproof","version":"0.2.0"},"mode":"verify","exitCode":0,"summary":{"verified":4,"contradicted":0,"unverifiable":0,"malformed":0},"claims":[{"line":5,"spec":"exists notes.txt","status":"OK","detail":"exists"},{"line":6,"spec":"quote \"changelog updated\" in notes.txt","status":"OK","detail":"span found verbatim"},{"line":7,"spec":"count \"^- \" in notes.txt == 3","status":"OK","detail":"count 3"},{"line":8,"spec":"sha256 notes.txt == 121cc6cbe26f38bdb6b09b66e3e026b072d5d54e97c1737872a8f60093c31bd1","status":"OK","detail":"sha256 matches"}],"limit":"Note: paperproof proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to."}}
 ```

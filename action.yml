@@ -1,0 +1,130 @@
+name: Paperproof report check
+description: Verify an agent work report offline against an evidence bundle, with SHA256SUMS-verified prebuilt binaries, GitHub Step Summary output, and SARIF or attestation support.
+inputs:
+  report:
+    description: Path to the Markdown work report to verify.
+    required: true
+  bundle:
+    description: Path to the evidence bundle directory.
+    required: true
+  mode:
+    description: Verification mode (verify or extract).
+    required: false
+    default: "verify"
+  format:
+    description: Output format (text, json, markdown, sarif, github, attest, or attest-dsse).
+    required: false
+    default: "markdown"
+  step-summary:
+    description: Write Markdown summary to GITHUB_STEP_SUMMARY when true.
+    required: false
+    default: "true"
+  version:
+    description: The paperproof version to install. Pinned by default so CI gates stay deterministic.
+    required: true
+    default: "0.2.0"
+outputs:
+  output:
+    description: Standard output emitted by the paperproof invocation.
+    value: ${{ steps.run.outputs.output }}
+  exit-code:
+    description: Deterministic D5 verdict exit code (0, 1, 2, or 3).
+    value: ${{ steps.run.outputs.exit_code }}
+runs:
+  using: composite
+  steps:
+    - name: Install paperproof
+      shell: bash
+      run: |
+        set -euo pipefail
+        ver="${{ inputs.version }}"
+        tag="v${ver#v}"
+        bin_dir="${CARGO_HOME:-${HOME}/.cargo}/bin"
+        mkdir -p "${bin_dir}"
+
+        install_prebuilt() {
+          local os_name arch_name target ext archive base_url tmpdir expected actual
+          os_name="$(uname -s)"
+          arch_name="$(uname -m)"
+          case "${os_name}:${arch_name}" in
+            Linux:x86_64) target="x86_64-unknown-linux-gnu"; ext="tar.gz" ;;
+            Linux:aarch64|Linux:arm64) target="aarch64-unknown-linux-gnu"; ext="tar.gz" ;;
+            Darwin:arm64|Darwin:aarch64) target="aarch64-apple-darwin"; ext="tar.gz" ;;
+            Darwin:x86_64) target="x86_64-apple-darwin"; ext="tar.gz" ;;
+            MINGW*:x86_64|MSYS*:x86_64|CYGWIN*:x86_64) target="x86_64-pc-windows-msvc"; ext="zip" ;;
+            *) return 1 ;;
+          esac
+          archive="paperproof-${tag}-${target}.${ext}"
+          base_url="https://github.com/david-engelmann/paperproof/releases/download/${tag}"
+          tmpdir="$(mktemp -d)"
+          trap 'rm -rf "${tmpdir}"' RETURN
+          curl -fsSL -o "${tmpdir}/${archive}" "${base_url}/${archive}" || return 1
+          curl -fsSL -o "${tmpdir}/SHA256SUMS.txt" "${base_url}/SHA256SUMS.txt" || return 1
+          expected="$(awk -v file="${archive}" '{ sub(/\r$/, ""); if ($2 == file || $2 == ("*" file)) { print $1; exit } }' "${tmpdir}/SHA256SUMS.txt")"
+          [ "${#expected}" -eq 64 ] || return 1
+          if command -v sha256sum >/dev/null 2>&1; then
+            actual="$(sha256sum "${tmpdir}/${archive}" | awk '{print $1}')"
+          else
+            actual="$(shasum -a 256 "${tmpdir}/${archive}" | awk '{print $1}')"
+          fi
+          [ "${actual}" = "${expected}" ] || return 1
+          if [ "${ext}" = "zip" ]; then
+            unzip -q "${tmpdir}/${archive}" -d "${tmpdir}/extract"
+            cp "${tmpdir}/extract/paperproof.exe" "${bin_dir}/paperproof.exe"
+            chmod +x "${bin_dir}/paperproof.exe"
+          else
+            tar -xzf "${tmpdir}/${archive}" -C "${tmpdir}"
+            cp "${tmpdir}/paperproof" "${bin_dir}/paperproof"
+            chmod 0755 "${bin_dir}/paperproof"
+          fi
+        }
+
+        if ! install_prebuilt; then
+          cargo install paperproof --locked --version "${{ inputs.version }}"
+        fi
+    - name: Run paperproof check
+      id: run
+      shell: bash
+      run: |
+        set -euo pipefail
+        bin="${CARGO_HOME:-${HOME}/.cargo}/bin/paperproof"
+        mode="${{ inputs.mode }}"
+        fmt="${{ inputs.format }}"
+        if [ "${mode}" != "verify" ] && [ "${mode}" != "extract" ]; then
+          echo "error: unsupported mode ${mode}" >&2
+          exit 64
+        fi
+        args=("${mode}" "${{ inputs.report }}" --bundle "${{ inputs.bundle }}")
+        case "${fmt}" in
+          attest) args+=(--attest) ;;
+          attest-dsse) args+=(--attest-dsse) ;;
+          text|json|markdown|sarif|github) args+=(--format "${fmt}") ;;
+          *)
+            echo "error: unsupported format ${fmt}" >&2
+            exit 64
+            ;;
+        esac
+        set +e
+        out="$("${bin}" "${args[@]}")"
+        rc=$?
+        set -e
+        printf '%s\n' "${out}"
+        if [ "${{ inputs.step-summary }}" = "true" ] && [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          if [ "${fmt}" = "markdown" ]; then
+            printf '%s\n' "${out}" >> "${GITHUB_STEP_SUMMARY}"
+          else
+            {
+              echo "### paperproof ${mode} (exit ${rc})"
+              echo '```text'
+              printf '%s\n' "${out}"
+              echo '```'
+            } >> "${GITHUB_STEP_SUMMARY}"
+          fi
+        fi
+        {
+          echo "exit_code=${rc}"
+          echo "output<<PAPERPROOF_EOF"
+          printf '%s\n' "${out}"
+          echo "PAPERPROOF_EOF"
+        } >> "${GITHUB_OUTPUT}"
+        exit "${rc}"

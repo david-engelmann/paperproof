@@ -1,11 +1,27 @@
 [workspace]
 resolver = "2"
-members = ["crates/crosscheck-core", "crates/crosscheck-cli"]
+members = ["crates/paperproof-core", "crates/paperproof-cli"]
+exclude = ["playground", "tools/render_assets"]
 
 [workspace.package]
+version = "0.2.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.91"
+repository = "https://github.com/david-engelmann/paperproof"
+homepage = "https://david-engelmann.github.io/paperproof/"
+readme = "README.md"
+keywords = ["agents", "verification", "attestation", "in-toto", "audit"]
+categories = ["command-line-utilities", "development-tools::testing"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
 
 [workspace.lints.clippy]
-all = "warn"
+all = "deny"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

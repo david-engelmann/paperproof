@@ -1,0 +1,21 @@
+{
+  "name": "paperproof",
+  "version": "0.2.0",
+  "description": "Deterministic verifier for agent work reports. Recomputes claims offline from an evidence bundle and emits in-toto and DSSE attestations.",
+  "author": {
+    "name": "david-engelmann",
+    "url": "https://github.com/david-engelmann"
+  },
+  "homepage": "https://david-engelmann.github.io/paperproof/",
+  "repository": "https://github.com/david-engelmann/paperproof",
+  "documentationUrl": "https://david-engelmann.github.io/paperproof/",
+  "license": "MIT OR Apache-2.0",
+  "keywords": ["agents", "verification", "attestation", "in-toto", "dsse", "mcp"],
+  "icon": "./docs/media/icon.png",
+  "mcpServers": {
+    "paperproof": {
+      "command": "paperproof",
+      "args": ["mcp"]
+    }
+  }
+}

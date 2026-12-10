@@ -11,7 +11,7 @@ bundle can answer. This example reuses the bundle from examples/records.
 From the repository root, after `cargo build`, run the extract mode.
 
 ```console
-$ ./target/debug/crosscheck extract examples/unmarked/report.md --bundle examples/records/bundle
+$ ./target/debug/paperproof extract examples/unmarked/report.md --bundle examples/records/bundle
 line 3: pr trusted OK bundled record records/pr-41.json shows state closed, merged true
 line 4: tally trusted OK bundle log logs/gate.log records 12 passed
 line 4: tally trusted OK bundle log logs/gate.log records 0 failed
@@ -19,7 +19,7 @@ line 5: commit trusted UNVERIFIABLE bundle carries no repository
 line 5: pr trusted UNVERIFIABLE bundle carries no record for PR 43
 claims extracted: 5, trusted not verified: 2, exit 3
 Note: extraction checks the claim classes the measurements support, each at its measured standing. The marker convention remains the complete path, and a claim the bundle cannot answer is unverifiable, not false.
-Note: crosscheck proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to.
+Note: paperproof proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to.
 ```
 
 Each row names the claim class and its trust standing. A trusted class

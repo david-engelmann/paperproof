@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a verification mismatch, extraction edge case, or CLI defect
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened
+      description: Describe the unexpected verdict, exit code, or CLI output.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal synthetic report and bundle
+      description: Paste a minimal synthetic report and bundle files that reproduce the issue. Do not include private operational logs.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: paperproof version
+      placeholder: "0.2.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Windows
+    validations:
+      required: true

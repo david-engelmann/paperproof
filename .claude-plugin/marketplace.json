@@ -1,0 +1,17 @@
+{
+  "name": "paperproof",
+  "owner": {
+    "name": "david-engelmann",
+    "url": "https://github.com/david-engelmann"
+  },
+  "metadata": {
+    "description": "The paperproof plugin, listed from the repository that builds it."
+  },
+  "plugins": [
+    {
+      "name": "paperproof",
+      "source": "./",
+      "description": "Deterministic verifier for agent work reports. Recomputes claims offline from an evidence bundle and emits in-toto and DSSE attestations."
+    }
+  ]
+}

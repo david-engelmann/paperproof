@@ -1,0 +1,19 @@
+name: Feature request
+description: Propose a new output format, claim form, or bundle integration
+title: "[feat]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What deterministic verification or audit workflow is missing?
+    validations:
+      required: true
+  - type: textarea
+    id: invariants
+    attributes:
+      label: Invariants check
+      description: Explain how the proposal preserves INV-1 (no command execution), INV-2 (no network), and INV-4 (byte-identical determinism).
+    validations:
+      required: true
