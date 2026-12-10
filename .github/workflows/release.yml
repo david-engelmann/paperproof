@@ -83,9 +83,18 @@ jobs:
       - name: Run test suite
         run: cargo test --workspace --locked
       - name: Verify crate packaging
+        env:
+          TAG_INPUT: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+        shell: bash
         run: |
           cargo package --locked -p paperproof-core
-          cargo package --locked -p paperproof --no-verify
+          tag="${TAG_INPUT:-$REF_NAME}"
+          ver="${tag#v}"
+          code="$(curl -s -o /dev/null -w '%{http_code}' -A 'paperproof-release-check' "https://crates.io/api/v1/crates/paperproof-core/${ver}")"
+          if [ "$code" = "200" ]; then
+            cargo package --locked -p paperproof
+          fi
 
   binaries:
     needs: verify
