@@ -60,6 +60,7 @@ jobs:
           mkdir -p target/mdbook/playground target/mdbook/api
           cp playground/web/index.html target/mdbook/playground/
           cp playground/target/pkg/*.js playground/target/pkg/*.wasm target/mdbook/playground/
+          cp docs/assets/social-card.png target/mdbook/social-card.png
           cp -r target/doc/* target/mdbook/api/
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
