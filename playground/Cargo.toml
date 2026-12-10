@@ -1,0 +1,27 @@
+[package]
+name = "paperproof-playground"
+version = "0.2.0"
+edition = "2024"
+publish = false
+description = "WebAssembly Verdict Studio bindings for paperproof."
+license = "MIT OR Apache-2.0"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+paperproof-core = { path = "../crates/paperproof-core" }
+wasm-bindgen = "0.2"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false
+
+[workspace]
+members = ["."]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[lints.clippy]
+all = "deny"

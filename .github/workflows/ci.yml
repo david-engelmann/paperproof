@@ -47,8 +47,20 @@ jobs:
         with:
           toolchain: "1.91.1"
           targets: wasm32-unknown-unknown
-      - name: Check wasm32-unknown-unknown core target
-        run: cargo check --locked -p paperproof-core --target wasm32-unknown-unknown
+      - name: Install wasm-pack 0.13.1
+        shell: bash
+        run: |
+          curl -fsSL https://github.com/rustwasm/wasm-pack/releases/download/v0.13.1/wasm-pack-v0.13.1-x86_64-unknown-linux-musl.tar.gz -o wasm-pack.tar.gz
+          echo "c539d91ccab2591a7e975bcf82c82e1911b03335c80aa83d67ad25ed2ad06539  wasm-pack.tar.gz" | sha256sum -c -
+          tar -xzf wasm-pack.tar.gz
+          mkdir -p "$HOME/.local/bin"
+          install -m 0755 wasm-pack-v0.13.1-x86_64-unknown-linux-musl/wasm-pack "$HOME/.local/bin/wasm-pack"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Test and build WASM Verdict Studio
+        run: |
+          cargo check --locked -p paperproof-core --target wasm32-unknown-unknown
+          cargo test --locked --manifest-path playground/Cargo.toml
+          wasm-pack build playground --target web --out-dir target/pkg --no-opt
 
   portability:
     name: Portability (${{ matrix.os }})
