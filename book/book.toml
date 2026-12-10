@@ -1,0 +1,14 @@
+[book]
+title = "paperproof Operator Handbook"
+authors = ["David Engelmann"]
+language = "en"
+src = "src"
+
+[build]
+build-dir = "../target/mdbook"
+
+[output.html]
+default-theme = "navy"
+preferred-dark-theme = "navy"
+git-repository-url = "https://github.com/david-engelmann/paperproof"
+edit-url-template = "https://github.com/david-engelmann/paperproof/edit/main/book/{path}"

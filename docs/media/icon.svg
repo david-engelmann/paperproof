@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="paperproof emblem">
+  <defs>
+    <linearGradient id="pp-icon-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090e1a"/>
+      <stop offset="100%" stop-color="#111b30"/>
+    </linearGradient>
+    <linearGradient id="pp-icon-ring" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="url(#pp-icon-bg)" stroke="#1e293b" stroke-width="4"/>
+  <rect x="34" y="34" width="188" height="188" rx="34" fill="#0d1729" stroke="url(#pp-icon-ring)" stroke-width="3.5"/>
+  <!-- Stylized dossier page + forensic verification lines -->
+  <rect x="64" y="58" width="96" height="124" rx="12" fill="#132138" stroke="#38bdf8" stroke-width="3.5"/>
+  <line x1="82" y1="88" x2="140" y2="88" stroke="#10b981" stroke-width="6" stroke-linecap="round"/>
+  <line x1="82" y1="114" x2="132" y2="114" stroke="#38bdf8" stroke-width="6" stroke-linecap="round"/>
+  <line x1="82" y1="140" x2="118" y2="140" stroke="#ef4444" stroke-width="6" stroke-linecap="round"/>
+  <line x1="82" y1="164" x2="124" y2="164" stroke="#94a3b8" stroke-width="5" stroke-linecap="round"/>
+  <!-- Archival verification seal -->
+  <circle cx="164" cy="158" r="36" fill="#0a2a22" stroke="#10b981" stroke-width="5"/>
+  <circle cx="164" cy="158" r="27" fill="none" stroke="#34d399" stroke-width="2" stroke-dasharray="4 4"/>
+  <path d="M 149 158 L 160 169 L 181 146" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
