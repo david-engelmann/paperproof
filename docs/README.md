@@ -40,7 +40,7 @@ pattern set was measured on a frozen corpus before it was trusted.
 
 ## Field runs
 
-The FIELD-RUN files, dated in their names, each record one run of the
-verifier over a set of real claims, with the claims extracted and the
-verdict reached. [FIELD-CENSUS-2026-11-28.md](FIELD-CENSUS-2026-11-28.md)
+The [field-runs/](field-runs/) archive holds 74 dated `FIELD-RUN` notes,
+each recording one run of the verifier over a set of real claims, with
+the claims extracted and the verdict reached. [FIELD-CENSUS-2026-11-28.md](FIELD-CENSUS-2026-11-28.md)
 is a census across those runs.
