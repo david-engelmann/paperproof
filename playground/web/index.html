@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>paperproof Verdict Studio (WASM)</title>
+  <style>
+    :root {
+      color-scheme: dark light;
+      --bg: #0b101b;
+      --bg-grad: radial-gradient(circle at 15% 0%, rgba(56, 189, 248, 0.09), transparent 45%), radial-gradient(circle at 88% 10%, rgba(16, 185, 129, 0.08), transparent 42%);
+      --surface: #121926;
+      --surface-2: #182234;
+      --surface-3: #0e1522;
+      --border: #263248;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --sky: #38bdf8;
+      --sky-bg: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --green-bg: rgba(16, 185, 129, 0.16);
+      --amber: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.16);
+      --red: #f87171;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --purple: #c084fc;
+      --purple-bg: rgba(192, 132, 252, 0.16);
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #f8fafc;
+      --bg-grad: none;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --surface-3: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --sky: #0284c7;
+      --sky-bg: rgba(2, 132, 199, 0.12);
+      --green: #047857;
+      --green-bg: rgba(4, 120, 87, 0.12);
+      --amber: #b45309;
+      --amber-bg: rgba(180, 83, 9, 0.12);
+      --red: #b91c1c;
+      --red-bg: rgba(185, 28, 28, 0.12);
+      --purple: #7e22ce;
+      --purple-bg: rgba(126, 34, 206, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 9px;
+      background: linear-gradient(135deg, #0c2338, #092b24);
+      border: 1.5px solid var(--sky);
+      display: grid; place-items: center;
+      font-family: var(--mono); font-weight: 800; font-size: 0.85rem; color: var(--sky);
+    }
+    html[data-theme="light"] .brand-mark { background: #e0f2fe; }
+    .brand-title { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 0.82rem; color: var(--muted); }
+
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-family: var(--mono); font-size: 0.76rem; font-weight: 600;
+      padding: 5px 11px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--muted);
+    }
+    .pill.live { color: var(--green); border-color: var(--green); background: var(--green-bg); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .btn, a.btn {
+      font: inherit; font-size: 0.82rem; font-weight: 600;
+      padding: 6px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--sky); }
+    .btn.primary { border-color: var(--sky); color: var(--sky); background: var(--sky-bg); }
+    .btn.small { font-size: 0.75rem; padding: 4px 9px; }
+
+    main { max-width: 1380px; margin: 0 auto; padding: 18px 20px 36px; display: grid; gap: 16px; }
+
+    .preset-strip {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;
+    }
+    .preset-btn {
+      text-align: left; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      cursor: pointer; display: grid; gap: 4px; transition: border-color 120ms ease;
+    }
+    .preset-btn:hover { border-color: var(--sky); }
+    .preset-btn.active { border-color: var(--sky); background: var(--sky-bg); }
+    .preset-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .preset-title { font-weight: 700; font-size: 0.84rem; }
+    .preset-badge {
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 700;
+      padding: 2px 6px; border-radius: 6px; background: var(--surface-2); color: var(--muted);
+    }
+    .preset-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.35; }
+
+    .status-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 12px 16px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface);
+    }
+    .verdict-banner {
+      display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono);
+      font-weight: 800; font-size: 0.95rem; padding: 6px 14px; border-radius: 8px;
+    }
+    .exit-0 { color: var(--green); background: var(--green-bg); border: 1px solid var(--green); }
+    .exit-1 { color: var(--red); background: var(--red-bg); border: 1px solid var(--red); }
+    .exit-2 { color: var(--purple); background: var(--purple-bg); border: 1px solid var(--purple); }
+    .exit-3 { color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber); }
+
+    .counters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .mode-switch { display: inline-flex; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+    .mode-switch button {
+      border: 0; background: var(--surface-2); color: var(--muted);
+      padding: 6px 12px; font-family: var(--mono); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+    }
+    .mode-switch button.active { background: var(--sky-bg); color: var(--sky); }
+
+    .workspace { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: start; }
+    @media (max-width: 1020px) { .workspace { grid-template-columns: 1fr; } }
+
+    .panel {
+      border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden;
+    }
+    .panel-head {
+      padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface-2);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .panel-title { font-family: var(--mono); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.02em; }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .tab {
+      font-family: var(--mono); font-size: 0.74rem; font-weight: 600;
+      padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--muted); cursor: pointer;
+    }
+    .tab.active { border-color: var(--sky); color: var(--sky); background: var(--sky-bg); }
+
+    textarea.code-edit {
+      width: 100%; min-height: 220px; border: 0; outline: none; resize: vertical;
+      padding: 14px; background: var(--surface-3); color: var(--text);
+      font-family: var(--mono); font-size: 0.82rem; line-height: 1.5;
+    }
+
+    .annotated-view {
+      padding: 12px 14px; background: var(--surface-3); font-family: var(--mono);
+      font-size: 0.8rem; line-height: 1.55; max-height: 300px; overflow: auto;
+    }
+    .ann-line {
+      display: flex; gap: 10px; padding: 2px 6px; border-radius: 5px; align-items: baseline;
+    }
+    .ann-line.clickable { cursor: pointer; }
+    .ann-line.clickable:hover { background: var(--surface-2); }
+    .ann-line.selected { outline: 1px solid var(--sky); background: var(--sky-bg); }
+    .ann-no { color: var(--muted); min-width: 24px; text-align: right; user-select: none; font-size: 0.74rem; }
+    .ann-badge {
+      font-size: 0.68rem; font-weight: 700; padding: 1px 6px; border-radius: 4px; flex-shrink: 0;
+    }
+    .st-OK { color: var(--green); background: var(--green-bg); }
+    .st-CONTRADICTED { color: var(--red); background: var(--red-bg); }
+    .st-UNVERIFIABLE { color: var(--amber); background: var(--amber-bg); }
+    .st-MALFORMED { color: var(--purple); background: var(--purple-bg); }
+
+    .claims-list { padding: 12px; display: grid; gap: 10px; max-height: 360px; overflow: auto; }
+    .claim-card {
+      border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
+      background: var(--surface-3); display: grid; gap: 6px; cursor: pointer;
+    }
+    .claim-card.selected { border-color: var(--sky); }
+    .claim-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .claim-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.74rem; }
+    .trust-pill {
+      font-family: var(--mono); font-size: 0.68rem; font-weight: 700; padding: 1px 6px; border-radius: 4px;
+      border: 1px solid var(--border); color: var(--muted);
+    }
+    .trust-trusted { color: var(--sky); border-color: var(--sky); }
+    .trust-provisional { color: var(--amber); border-color: var(--amber); }
+    .claim-spec { font-family: var(--mono); font-size: 0.78rem; color: var(--sky); word-break: break-word; }
+    .claim-detail { font-size: 0.84rem; color: var(--text); }
+    .evidence-box {
+      font-family: var(--mono); font-size: 0.74rem; color: var(--muted);
+      padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface);
+      word-break: break-all;
+    }
+
+    pre.inspector-pre {
+      margin: 0; padding: 14px; background: var(--surface-3); color: var(--text);
+      font-family: var(--mono); font-size: 0.76rem; line-height: 1.45;
+      max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    }
+
+    .limit-bar {
+      padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); font-size: 0.84rem; color: var(--muted);
+      display: grid; gap: 4px;
+    }
+    .limit-bar strong { color: var(--text); }
+
+    .left-col, .right-col { display: grid; gap: 16px; }
+    .row-actions { display: flex; gap: 6px; align-items: center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">PP</div>
+      <div>
+        <div class="brand-title">paperproof Verdict Studio</div>
+        <div class="brand-sub">Deterministic offline verifier for agent work reports, compiled to client WebAssembly</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <span id="wasm-pill" class="pill"><span class="dot"></span>Loading WASM engine...</span>
+      <a class="btn" href="../">Handbook</a>
+      <a class="btn" href="https://github.com/david-engelmann/paperproof">GitHub</a>
+      <button id="theme-btn" class="btn" type="button">Light theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="preset-strip" id="preset-strip"></section>
+
+    <section class="status-bar">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <div id="exit-banner" class="verdict-banner exit-0">EXIT 0 · VERIFIED</div>
+        <div class="counters" id="counters"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span style="font-size:0.8rem;color:var(--muted);">Mode:</span>
+        <div class="mode-switch">
+          <button id="mode-verify" type="button" class="active">verify (marked)</button>
+          <button id="mode-extract" type="button">extract (unmarked)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="left-col">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">report.md</span>
+            <div class="tabs">
+              <button id="view-edit" class="tab active" type="button">Live Editor</button>
+              <button id="view-annotated" class="tab" type="button">Annotated Lines</button>
+            </div>
+          </div>
+          <textarea id="report-input" class="code-edit" spellcheck="false" aria-label="Markdown work report"></textarea>
+          <div id="annotated-view" class="annotated-view" hidden></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Evidence Bundle</span>
+            <div class="row-actions">
+              <button id="add-file-btn" class="btn small" type="button">+ Add file</button>
+              <button id="del-file-btn" class="btn small" type="button">Delete file</button>
+            </div>
+          </div>
+          <div class="panel-head" style="background:var(--surface);padding-top:8px;padding-bottom:8px;">
+            <div id="bundle-tabs" class="tabs"></div>
+          </div>
+          <textarea id="bundle-editor" class="code-edit" spellcheck="false" aria-label="Evidence bundle file editor"></textarea>
+        </div>
+      </div>
+
+      <div class="right-col">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">Claim Verdicts</span>
+            <span id="report-sha-label" style="font-family:var(--mono);font-size:0.72rem;color:var(--muted);"></span>
+          </div>
+          <div id="claims-list" class="claims-list"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="tabs">
+              <button class="tab active" data-out="cli" type="button">CLI JSON</button>
+              <button class="tab" data-out="stmt" type="button">in-toto Statement</button>
+              <button class="tab" data-out="dsse" type="button">DSSE Envelope</button>
+            </div>
+            <button id="copy-out-btn" class="btn small primary" type="button">Copy JSON</button>
+          </div>
+          <pre id="output-pre" class="inspector-pre"></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="limit-bar" id="limit-bar">
+      <div><strong>Semantic boundary (INV-7):</strong> <span id="limit-text"></span></div>
+      <div id="extract-note-row" hidden><strong>Extraction standing:</strong> <span id="extract-text"></span></div>
+    </section>
+  </main>
+
+  <script type="module">
+    import init, { presets_json, verify_bundle_json, version } from "./paperproof_playground.js";
+
+    const state = {
+      presets: [],
+      presetId: "",
+      mode: "verify",
+      report: "",
+      bundleObj: { files: {}, repo: null },
+      activeTab: "",
+      reportView: "edit",
+      outputTab: "cli",
+      selectedLine: null,
+      lastResult: null,
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      $("theme-btn").textContent = theme === "dark" ? "Light theme" : "Dark theme";
+    }
+
+    const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+    applyTheme(prefersLight ? "light" : "dark");
+    $("theme-btn").addEventListener("click", () => {
+      const cur = document.documentElement.getAttribute("data-theme");
+      applyTheme(cur === "dark" ? "light" : "dark");
+    });
+
+    function selectPreset(id) {
+      const p = state.presets.find((x) => x.id === id) || state.presets[0];
+      if (!p) return;
+      state.presetId = p.id;
+      state.mode = p.mode;
+      state.report = p.report;
+      state.bundleObj = JSON.parse(p.bundle_json);
+      if (!state.bundleObj.files) state.bundleObj.files = {};
+      const keys = Object.keys(state.bundleObj.files);
+      state.activeTab = keys.length ? keys[0] : "__repo__";
+      state.selectedLine = null;
+      $("report-input").value = state.report;
+      renderPresets();
+      renderBundleTabs();
+      loadActiveBundleTab();
+      recompute();
+    }
+
+    function renderPresets() {
+      const root = $("preset-strip");
+      root.innerHTML = "";
+      for (const p of state.presets) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "preset-btn" + (p.id === state.presetId ? " active" : "");
+        btn.innerHTML = `<div class="preset-top"><span class="preset-title">${esc(p.title)}</span><span class="preset-badge">${esc(p.badge)}</span></div><div class="preset-desc">${esc(p.summary)}</div>`;
+        btn.addEventListener("click", () => selectPreset(p.id));
+        root.appendChild(btn);
+      }
+    }
+
+    function renderBundleTabs() {
+      const root = $("bundle-tabs");
+      root.innerHTML = "";
+      const keys = Object.keys(state.bundleObj.files || {});
+      for (const k of keys) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "tab" + (state.activeTab === k ? " active" : "");
+        b.textContent = k;
+        b.addEventListener("click", () => {
+          state.activeTab = k;
+          renderBundleTabs();
+          loadActiveBundleTab();
+        });
+        root.appendChild(b);
+      }
+      const rb = document.createElement("button");
+      rb.type = "button";
+      rb.className = "tab" + (state.activeTab === "__repo__" ? " active" : "");
+      rb.textContent = "repo/ (virtual git)";
+      rb.addEventListener("click", () => {
+        state.activeTab = "__repo__";
+        renderBundleTabs();
+        loadActiveBundleTab();
+      });
+      root.appendChild(rb);
+      $("del-file-btn").disabled = state.activeTab === "__repo__" || !keys.includes(state.activeTab);
+    }
+
+    function loadActiveBundleTab() {
+      if (state.activeTab === "__repo__") {
+        $("bundle-editor").value = JSON.stringify(state.bundleObj.repo || { head: "", commits: [], parents: {}, diffs: {} }, null, 2);
+      } else {
+        $("bundle-editor").value = state.bundleObj.files[state.activeTab] ?? "";
+      }
+    }
+
+    $("bundle-editor").addEventListener("input", () => {
+      const val = $("bundle-editor").value;
+      if (state.activeTab === "__repo__") {
+        try {
+          state.bundleObj.repo = JSON.parse(val);
+        } catch {
+          return;
+        }
+      } else {
+        state.bundleObj.files[state.activeTab] = val;
+      }
+      recompute();
+    });
+
+    $("add-file-btn").addEventListener("click", () => {
+      const name = window.prompt("Enter bundle-relative path (for example records/pr-42.json or logs/run.log):", "extra.txt");
+      if (!name || !name.trim()) return;
+      const clean = name.trim();
+      state.bundleObj.files[clean] = "";
+      state.activeTab = clean;
+      renderBundleTabs();
+      loadActiveBundleTab();
+      recompute();
+    });
+
+    $("del-file-btn").addEventListener("click", () => {
+      if (state.activeTab === "__repo__") return;
+      delete state.bundleObj.files[state.activeTab];
+      const keys = Object.keys(state.bundleObj.files);
+      state.activeTab = keys.length ? keys[0] : "__repo__";
+      renderBundleTabs();
+      loadActiveBundleTab();
+      recompute();
+    });
+
+    $("report-input").addEventListener("input", () => {
+      state.report = $("report-input").value;
+      recompute();
+    });
+
+    $("mode-verify").addEventListener("click", () => {
+      state.mode = "verify";
+      recompute();
+    });
+    $("mode-extract").addEventListener("click", () => {
+      state.mode = "extract";
+      recompute();
+    });
+
+    $("view-edit").addEventListener("click", () => {
+      state.reportView = "edit";
+      $("view-edit").classList.add("active");
+      $("view-annotated").classList.remove("active");
+      $("report-input").hidden = false;
+      $("annotated-view").hidden = true;
+    });
+    $("view-annotated").addEventListener("click", () => {
+      state.reportView = "annotated";
+      $("view-annotated").classList.add("active");
+      $("view-edit").classList.remove("active");
+      $("report-input").hidden = true;
+      $("annotated-view").hidden = false;
+      renderAnnotatedReport();
+    });
+
+    document.querySelectorAll("[data-out]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.outputTab = btn.dataset.out;
+        document.querySelectorAll("[data-out]").forEach((b) => b.classList.toggle("active", b === btn));
+        renderOutputTab();
+      });
+    });
+
+    $("copy-out-btn").addEventListener("click", async () => {
+      const txt = $("output-pre").textContent || "";
+      if (navigator.clipboard) {
+        await navigator.clipboard.writeText(txt);
+        const old = $("copy-out-btn").textContent;
+        $("copy-out-btn").textContent = "Copied";
+        setTimeout(() => ($("copy-out-btn").textContent = old), 1200);
+      }
+    });
+
+    function recompute() {
+      $("mode-verify").classList.toggle("active", state.mode === "verify");
+      $("mode-extract").classList.toggle("active", state.mode === "extract");
+      const raw = verify_bundle_json(state.report, JSON.stringify(state.bundleObj), state.mode);
+      const res = JSON.parse(raw);
+      state.lastResult = res;
+      if (res.error) {
+        $("exit-banner").className = "verdict-banner exit-2";
+        $("exit-banner").textContent = `EXIT 64 · ${res.error}`;
+        return;
+      }
+
+      const labels = { 0: "VERIFIED", 1: "CONTRADICTED", 2: "MALFORMED", 3: "UNVERIFIABLE" };
+      const banner = $("exit-banner");
+      banner.className = `verdict-banner exit-${res.exit_code}`;
+      banner.textContent = `EXIT ${res.exit_code} · ${labels[res.exit_code] || "UNKNOWN"}`;
+
+      const counts = { OK: 0, CONTRADICTED: 0, UNVERIFIABLE: 0, MALFORMED: 0 };
+      for (const c of res.claims) counts[c.status] = (counts[c.status] || 0) + 1;
+      $("counters").innerHTML = [
+        `<span class="pill">${res.claims.length} claims</span>`,
+        `<span class="pill st-OK">${counts.OK} verified</span>`,
+        counts.CONTRADICTED ? `<span class="pill st-CONTRADICTED">${counts.CONTRADICTED} contradicted</span>` : "",
+        counts.UNVERIFIABLE ? `<span class="pill st-UNVERIFIABLE">${counts.UNVERIFIABLE} unverifiable</span>` : "",
+        counts.MALFORMED ? `<span class="pill st-MALFORMED">${counts.MALFORMED} malformed</span>` : "",
+      ].join("");
+
+      $("report-sha-label").textContent = `report sha256: ${res.report_sha256.slice(0, 12)}...`;
+      $("limit-text").textContent = res.limit_line;
+      if (res.extract_line) {
+        $("extract-note-row").hidden = false;
+        $("extract-text").textContent = res.extract_line;
+      } else {
+        $("extract-note-row").hidden = true;
+      }
+
+      renderClaimsList();
+      if (state.reportView === "annotated") renderAnnotatedReport();
+      renderOutputTab();
+    }
+
+    function renderAnnotatedReport() {
+      const root = $("annotated-view");
+      root.innerHTML = "";
+      const byLine = new Map();
+      for (const c of state.lastResult?.claims || []) {
+        if (!byLine.has(c.line)) byLine.set(c.line, []);
+        byLine.get(c.line).push(c);
+      }
+      const lines = state.report.split("\n");
+      lines.forEach((txt, idx) => {
+        const lineNo = idx + 1;
+        const claims = byLine.get(lineNo) || [];
+        const div = document.createElement("div");
+        div.className = "ann-line" + (claims.length ? " clickable" : "") + (state.selectedLine === lineNo ? " selected" : "");
+        const badges = claims.map((c) => `<span class="ann-badge st-${c.status}">${c.status}</span>`).join(" ");
+        div.innerHTML = `<span class="ann-no">${lineNo}</span><span style="flex:1;white-space:pre-wrap;">${esc(txt || " ")}</span>${badges}`;
+        if (claims.length) {
+          div.addEventListener("click", () => {
+            state.selectedLine = lineNo;
+            renderAnnotatedReport();
+            renderClaimsList();
+          });
+        }
+        root.appendChild(div);
+      });
+    }
+
+    function renderClaimsList() {
+      const root = $("claims-list");
+      root.innerHTML = "";
+      const claims = state.lastResult?.claims || [];
+      if (!claims.length) {
+        root.innerHTML = `<div style="color:var(--muted);font-size:0.86rem;">No ${state.mode === "verify" ? "- CLAIM:" : "extractable"} claims found in this report.</div>`;
+        return;
+      }
+      for (const c of claims) {
+        const card = document.createElement("div");
+        card.className = "claim-card" + (state.selectedLine === c.line ? " selected" : "");
+        const trustHtml = c.trust ? `<span class="trust-pill trust-${c.trust}">${c.trust.toUpperCase()}</span>` : "";
+        const classHtml = c.class ? `<span class="trust-pill">${esc(c.class)}</span>` : "";
+        const specHtml = c.spec ? `<div class="claim-spec">[evidence: ${esc(c.spec)}]</div>` : "";
+        const evHtml = c.evidence
+          ? `<div class="evidence-box">record: ${esc(c.evidence.path)} · sha256 ${esc(c.evidence.sha256.slice(0, 16))}... · ${esc(JSON.stringify(c.evidence.fields))}</div>`
+          : "";
+        card.innerHTML = `
+          <div class="claim-head">
+            <div class="claim-meta">
+              <span>line ${c.line}</span>
+              ${classHtml}
+              ${trustHtml}
+            </div>
+            <span class="ann-badge st-${c.status}">${c.status}</span>
+          </div>
+          ${specHtml}
+          <div class="claim-detail">${esc(c.detail)}</div>
+          ${evHtml}
+        `;
+        card.addEventListener("click", () => {
+          state.selectedLine = c.line;
+          renderClaimsList();
+          if (state.reportView === "annotated") renderAnnotatedReport();
+        });
+        root.appendChild(card);
+      }
+    }
+
+    function renderOutputTab() {
+      if (!state.lastResult) return;
+      let raw = state.lastResult.verdict_json;
+      if (state.outputTab === "stmt") raw = state.lastResult.statement_json;
+      if (state.outputTab === "dsse") raw = state.lastResult.dsse_json;
+      try {
+        $("output-pre").textContent = JSON.stringify(JSON.parse(raw), null, 2);
+      } catch {
+        $("output-pre").textContent = raw;
+      }
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    async function boot() {
+      await init();
+      const ver = version();
+      $("wasm-pill").className = "pill live";
+      $("wasm-pill").innerHTML = `<span class="dot"></span>Zero-server client WASM active · v${esc(ver)}`;
+      state.presets = JSON.parse(presets_json());
+      selectPreset(state.presets[0]?.id || "");
+    }
+
+    boot().catch((err) => {
+      $("wasm-pill").textContent = `WASM failed to initialize: ${err}`;
+    });
+  </script>
+</body>
+</html>
