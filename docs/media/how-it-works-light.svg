@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 280" width="1080" height="280" role="img" aria-label="how paperproof works">
+  <defs>
+    <marker id="hw-arr-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 8 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+  <rect x="8" y="8" width="1064" height="264" rx="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="36" y="46" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12.5" font-weight="700" fill="#0284c7">VERIFY AND EXTRACT PIPELINE · PURE RUST STDLIB · NO NETWORK</text>
+
+  <!-- Step 1 -->
+  <rect x="34" y="68" width="224" height="170" rx="14" fill="#ffffff" stroke="#0284c7" stroke-width="1.6"/>
+  <text x="50" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" font-weight="700" fill="#0284c7">1. INPUTS</text>
+  <text x="50" y="124" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="17" font-weight="800" fill="#0f172a">Report + Bundle</text>
+  <text x="50" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" fill="#475569">- CLAIM: [evidence: ...]</text>
+  <text x="50" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" fill="#475569">or plain prose extract</text>
+  <text x="50" y="196" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" fill="#475569">files, logs, records, git</text>
+  <text x="50" y="220" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#0284c7">INV-1: zero execution</text>
+
+  <line x1="258" y1="153" x2="290" y2="153" stroke="#0284c7" stroke-width="2.5" marker-end="url(#hw-arr-light)"/>
+
+  <!-- Step 2 -->
+  <rect x="296" y="68" width="224" height="170" rx="14" fill="#ffffff" stroke="#4f46e5" stroke-width="1.6"/>
+  <text x="312" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" font-weight="700" fill="#4f46e5">2. CONTAINMENT</text>
+  <text x="312" y="124" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="17" font-weight="800" fill="#0f172a">Bundle Boundary</text>
+  <text x="312" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" fill="#475569">reject .. and / paths</text>
+  <text x="312" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" fill="#475569">reject symlinks and NUL</text>
+  <text x="312" y="196" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" fill="#475569">hex-validated git refs</text>
+  <text x="312" y="220" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#4f46e5">INV-5: sealed reads</text>
+
+  <line x1="520" y1="153" x2="552" y2="153" stroke="#0284c7" stroke-width="2.5" marker-end="url(#hw-arr-light)"/>
+
+  <!-- Step 3 -->
+  <rect x="558" y="68" width="224" height="170" rx="14" fill="#ffffff" stroke="#b45309" stroke-width="1.6"/>
+  <text x="574" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" font-weight="700" fill="#b45309">3. RECOMPUTE</text>
+  <text x="574" y="124" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="17" font-weight="800" fill="#0f172a">Check Every Fact</text>
+  <text x="574" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" fill="#475569">exists, quote, line count</text>
+  <text x="574" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" fill="#475569">SHA-256, test log tally</text>
+  <text x="574" y="196" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" fill="#475569">PR/CI JSON, D17 trust gate</text>
+  <text x="574" y="220" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#b45309">INV-4: deterministic</text>
+
+  <line x1="782" y1="153" x2="814" y2="153" stroke="#0284c7" stroke-width="2.5" marker-end="url(#hw-arr-light)"/>
+
+  <!-- Step 4 -->
+  <rect x="820" y="68" width="226" height="170" rx="14" fill="#ffffff" stroke="#059669" stroke-width="1.6"/>
+  <text x="836" y="96" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" font-weight="700" fill="#059669">4. FAIL CLOSED</text>
+  <text x="836" y="124" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, &quot;Segoe UI&quot;, Helvetica, Arial, sans-serif" font-size="17" font-weight="800" fill="#0f172a">Verdict &amp; Attest</text>
+  <text x="836" y="152" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" fill="#475569">D5 exits: 0, 1, 2, or 3</text>
+  <text x="836" y="174" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" fill="#475569">text, JSON, SARIF, GitHub</text>
+  <text x="836" y="196" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" fill="#475569">in-toto Statement + DSSE</text>
+  <text x="836" y="220" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="11.5" font-weight="700" fill="#059669">INV-7: limit line kept</text>
+</svg>

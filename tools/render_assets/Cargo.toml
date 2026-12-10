@@ -1,0 +1,17 @@
+[package]
+name = "paperproof-render-assets"
+version = "0.2.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "Deterministic SVG, PNG, and animated terminal demo generator for paperproof"
+
+[workspace]
+members = ["."]
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+[lints.clippy]
+all = "deny"

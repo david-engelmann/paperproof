@@ -1,186 +1,228 @@
-# crosscheck
+<div align="center">
 
-Crosscheck reads the claims out of an agent's work report and recomputes each one from the evidence bundle the report cites, failing the run on any claim it cannot verify.
+<a href="https://david-engelmann.github.io/paperproof/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/paperproof-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/media/paperproof-lockup-light.svg">
+    <img src="docs/media/paperproof-lockup-dark.svg" alt="paperproof logo" width="460">
+  </picture>
+</a>
 
-[![CI](https://github.com/david-engelmann/paperproof/actions/workflows/ci.yml/badge.svg)](https://github.com/david-engelmann/paperproof/actions/workflows/ci.yml)
+<br>
 
-An agent finishes a job and hands over a report full of claims. This
-file says so. That count is 397. That pull request merged at this
-head. Crosscheck checks those claims against the evidence the report
-cites. It runs no command the report names, uses no model and no
-network, and the same report and the same bundle always produce the
-same verdict.
+[![CI](https://img.shields.io/github/actions/workflow/status/david-engelmann/paperproof/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/david-engelmann/paperproof/actions/workflows/ci.yml)
+[![Docs & Verdict Studio](https://img.shields.io/github/actions/workflow/status/david-engelmann/paperproof/docs.yml?branch=main&style=flat-square&label=Handbook%20%2B%20WASM%20Studio)](https://david-engelmann.github.io/paperproof/)
+[![Crates.io](https://img.shields.io/crates/v/paperproof?style=flat-square)](https://crates.io/crates/paperproof)
+[![License](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square)](LICENSE)
+[![Runtime Deps](https://img.shields.io/badge/runtime%20deps-0%20(std%20only)-10b981?style=flat-square)](Cargo.toml)
+[![Rust 1.91+](https://img.shields.io/badge/rust-1.91%2B-orange?style=flat-square)](Cargo.toml)
 
-![crosscheck verifying the quickstart report, then the same report with one wrong count](docs/media/quickstart.svg)
+<p>
+  <a href="#install-v020">Install</a> ·
+  <a href="https://david-engelmann.github.io/paperproof/playground/">WASM Verdict Studio</a> ·
+  <a href="#60-second-quickstart">60-Second Quickstart</a> ·
+  <a href="#empirically-measured-extraction">Empirical Corpora</a> ·
+  <a href="https://david-engelmann.github.io/paperproof/">Handbook</a> ·
+  <a href="#mcp-server--agent-plugins">MCP & Plugins</a> ·
+  <a href="#release-benchmarks">Benchmarks</a>
+</p>
 
-## Run it in 30 seconds
+<br>
 
-The repository ships a small synthetic report and its evidence bundle
-under examples/quickstart. Build the workspace first.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/hero-light.svg">
+  <img src="docs/assets/hero-dark.svg" alt="paperproof deterministic offline verifier architecture" width="900">
+</picture>
+
+</div>
+
+---
+
+**`paperproof` checks every mechanical claim in an AI agent or operator work report against an isolated evidence bundle before anyone signs off.** Zero runtime dependencies, zero network access, zero execution of report targets, and strict fail-closed exit codes (`0` verified, `1` contradicted, `2` malformed, `3` unverifiable).
+
+Try it in your browser with zero install in the **[WASM Verdict Studio](https://david-engelmann.github.io/paperproof/playground/)**, or read the **[12-Chapter Operator Handbook](https://david-engelmann.github.io/paperproof/)**.
+
+## Live CLI Walkthrough
+
+<div align="center">
+  <img src="docs/media/demo.gif" alt="paperproof CLI demo catching wrong count, verifying host records, gating unmarked prose, and exporting an in-toto Statement" width="880">
+</div>
+
+Real output captured from the `paperproof` binary across four scenarios: catching a fabricated item count + missing receipt in `examples/mixed` (`exit 1`), verifying test logs + bundled `records/*.json` in `examples/records` (`exit 0`), gating unmarked agent prose via `extract` (`exit 3`), and emitting a deterministic `in-toto` v1 Statement (`--attest`).
+
+## How It Works
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/how-it-works-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/media/how-it-works-light.svg">
+    <img src="docs/media/how-it-works-dark.svg" alt="paperproof four-stage offline verification pipeline" width="880">
+  </picture>
+</div>
+
+| Claim Class | Marked Form (`- CLAIM: ...`) | How `paperproof` Verifies It |
+| --- | --- | --- |
+| **File existence & size** | `[evidence: exists PATH]`, `[evidence: size PATH == N]` | Validates bundle containment (`INV-5`: no `..`, no `/`, no symlinks) and checks exact file length |
+| **Verbatim quote & digest** | `[evidence: quote "SPAN" in PATH]`, `[evidence: sha256 PATH == HEX]` | Confirms exact byte span appears on disk and matches SHA-256 hex digest |
+| **Literal / prefix count** | `[evidence: count "^- " in PATH == N]` | Counts literal matches (with optional `^` line-start anchor) in linear time, zero regex ReDoS |
+| **Test log tallies** | `[evidence: run FACT in PATH == N]` | Reads the last `passed`, `failed`, `skipped`, or `exit` tally recorded in cited log (`D14`) |
+| **Host PR & CI state** | `[evidence: pr N state == merged]`, `[evidence: ci SHA state == success]` | Reads flat bundled snapshots under `records/pr-N.json` and `records/ci-SHA.json`, never network |
+| **Git commits & diffs** | `[evidence: commit SHA]`, `ancestor A of B`, `diff A..B files == N`, `touches PATH` | Runs read-only `git -C <bundle>/repo` subcommands against hex-validated commit IDs (`INV-1`) |
+
+<br>
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/semantic-boundary-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/media/semantic-boundary-light.svg">
+    <img src="docs/media/semantic-boundary-dark.svg" alt="INV-7 semantic boundary diagram" width="880">
+  </picture>
+</div>
+
+## Empirically Measured Extraction
+
+Most agent reports arrive as unmarked prose without explicit `[evidence: ...]` tags. `paperproof extract` evaluates plain prose using only claim patterns measured across **four frozen held-out corpora (`107` reports, `3,389` hand-adjudicated claims)** plus **`72` live fleet field runs (over `1,335` claims extracted, `0` contradicted)**.
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/media/empirical-precision-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/media/empirical-precision-light.svg">
+    <img src="docs/media/empirical-precision-dark.svg" alt="paperproof empirical extraction precision across 4 corpora and 72 field runs" width="880">
+  </picture>
+</div>
+
+| Evaluation Corpus | Scope | Key False-Positive Measurements & Policy Effect |
+| --- | --- | --- |
+| **Corpus v0** (`M1-RESULTS`) | 24 reports, 238 KB, 831 claims | `pr explicit` 0.0% (0/43), `gitsha` 0.0% (0/29), `hash256` 0.0% (0/4), `tally` 1.7% (2/117), `commit` 3.7%, `size` 36.7%, `pr-bare` 39.8%, `quote` 69.6% |
+| **Corpus v1** (`M2-EXTRACTION-V1`) | 24 reports, 265 KB, 726 claims | `pr` 0.6% (explicit 0/81), `gitsha` 0.0% (0/23), `hash256` 0.0% (0/1), `commit` 1.7% (3/174), `tally` 3.7% (9/246), `count` 7.9%, `size` 23.8% |
+| **Corpus v2** (`M3-EXTRACTION-V2`) | 24 reports, 368 KB, 1,138 claims | `tally` 0.3% (1/377, restored to trusted), `commit` 0.6% (2/331), `gitsha` 0.0% (0/49), `hash256` 0.0% (0/14), `size` 12.9% (dropped), `pr merged` 15.6% (`D17` explicit/bare split) |
+| **Corpus v3** (`EXTRACTION-V3`) | 35 reports, 365 KB, 694 claims | `pr explicit` 0.0% (0/36), `commit` 0.0% (0/149), `gitsha` 0.0% (0/36), `hash256` 0.0% (0/4), `tally` 0.0% (0/168), `count` 2.6% (provisional), `pr bare` 26.1% (0/51 non-issue vs 18/18 issue-audit) |
+| **Live Fleet Field Runs** | 72 field runs (`docs/field-runs/`) | Over `1,335` claims extracted across real coding agent runs; `0` contradicted |
+
+## Install `v0.2.0`
+
+**macOS / Linux (SHA-256 verified shell installer):**
 
 ```sh
-cargo build
+curl -fsSL https://raw.githubusercontent.com/david-engelmann/paperproof/v0.2.0/install.sh | sh
 ```
 
-Then verify the report.
+**Windows PowerShell (SHA-256 verified installer):**
+
+```powershell
+irm https://raw.githubusercontent.com/david-engelmann/paperproof/v0.2.0/install.ps1 | iex
+```
+
+**Homebrew:**
+
+```sh
+brew install https://raw.githubusercontent.com/david-engelmann/paperproof/v0.2.0/packaging/homebrew/paperproof.rb
+```
+
+**Cargo / `cargo-binstall`:**
+
+```sh
+cargo binstall paperproof
+# or compile directly from crates.io (zero runtime deps)
+cargo install paperproof
+```
+
+**GitHub Action:**
+
+```yaml
+- uses: david-engelmann/paperproof@v0.2.0
+  with:
+    report: REPORT.md
+    bundle: evidence-bundle
+    mode: verify
+    format: github
+```
+
+## 60-Second Quickstart
+
+Run against the synthetic starter bundles shipped in [`examples/`](examples/README.md):
 
 ```console
-$ ./target/debug/crosscheck verify examples/quickstart/report.md --bundle examples/quickstart/bundle
+$ paperproof verify examples/quickstart/report.md --bundle examples/quickstart/bundle
 line 5: OK exists
 line 6: OK span found verbatim
 line 7: OK count 3
 line 8: OK sha256 matches
 claims checked: 4, not verified: 0, exit 0
-Note: crosscheck proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to.
+Note: paperproof proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to.
 ```
 
-The second report in the same directory differs by one line. It claims
-the checklist has four steps, and the file holds three.
+Change a claimed count from `3` to `4` in `examples/quickstart/report-wrong.md`, and verification fails closed with `exit 1`:
 
 ```console
-$ ./target/debug/crosscheck verify examples/quickstart/report-wrong.md --bundle examples/quickstart/bundle
+$ paperproof verify examples/quickstart/report-wrong.md --bundle examples/quickstart/bundle
 line 5: OK exists
 line 6: OK span found verbatim
 line 7: CONTRADICTED report says 4, recomputed 3
 line 8: OK sha256 matches
 claims checked: 4, not verified: 1, exit 1
-Note: crosscheck proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to.
+Note: paperproof proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to.
 ```
 
-The build needs the Rust toolchain pinned in rust-toolchain.toml. The
-examples/quickstart/README.md file explains each claim line.
+Inspect any bundle before verifying (`inspect`), export structured outputs (`--format json|markdown|sarif|github`), or emit deterministic `in-toto` v1 / DSSE attestations (`--attest` / `--attest-dsse`):
 
-The [examples index](examples/README.md) runs the other claim kinds the
-same way. It covers test log tallies and host records, git claims over
-a bundled repository, the extract mode on a report with no markers, and
-the JSON and attestation output.
+```console
+$ paperproof inspect --bundle examples/records/bundle
+bundle: examples/records/bundle
+files: 3
+manifest: absent
+git_head: absent
+  logs/gate.log (215 bytes, sha256 6961ec19c8a086f30a5a0820ecbc8d55c5037ac4554fe11a8e56d4bb17e5a096)
+  records/ci-3f9a1c07d2b4e6f8a0c1e3d5b7f9a2c4e6d8b0f1.json (105 bytes, sha256 e26d086265f54fe3e0596869dad81c7f843000e93d49d5d1bf67fc01c84f415d)
+  records/pr-41.json (83 bytes, sha256 21574599976fe16cbe36121b3dea40f77898f1e7b7e9dd7645a88db8053c1d34)
+```
 
-To put the binary on your PATH instead, install it from the clone.
+## Zero-Server WASM Verdict Studio
+
+Because `paperproof-core` is 100% pure Rust `std` with zero process spawning and zero I/O requirements (`BundleSource` / `MemoryBundle` / `MemoryRepo`), it compiles cleanly to `wasm32-unknown-unknown`.
+
+Open **[david-engelmann.github.io/paperproof/playground/](https://david-engelmann.github.io/paperproof/playground/)** to edit reports, toggle `verify` vs `extract`, switch across 6 curated presets (`clean-release`, `count-quote-lie`, `record-log-forgery`, `missing-evidence`, `unmarked-prose`, `git-diff-violation`), and inspect live `in-toto` DSSE attestations locally in your browser.
+
+## MCP Server & Agent Plugins
+
+`paperproof mcp` runs an offline stdio MCP server exposing four read-only tools:
+
+- `verify_report`
+- `extract_report`
+- `inspect_bundle`
+- `attest_verdict`
+
+Print ready-to-paste client configuration snippets:
 
 ```sh
-cargo install --path crates/crosscheck-cli
+paperproof mcp-config --client claude
+paperproof mcp-config --client codex
+paperproof mcp-config --client cursor
+paperproof mcp-config --client generic
 ```
 
-## What it covers and what it does not
+First-class plugin and skill manifests live directly in the repository: [`.claude-plugin/`](.claude-plugin/plugin.json), [`.codex-plugin/`](.codex-plugin/plugin.json), [`.cursor-plugin/`](.cursor-plugin/plugin.json), [`gemini-extension.json`](gemini-extension.json), [`glama.json`](glama.json), and [`skills/paperproof/SKILL.md`](skills/paperproof/SKILL.md).
 
-| Crosscheck does | Crosscheck does not |
-| --- | --- |
-| Check that a quoted span exists word for word in the file it cites | Judge whether the span supports the sentence it is attached to |
-| Recompute stated hashes, sizes, and counts from the bundle | Run any command the report names |
-| Resolve cited commits, ancestry, and diff scope in the bundled repository | Fetch anything from the network or call a model |
-| Read pull request and CI state from records the bundle carries | Query a code host live |
-| Fail the run on any claim it cannot check, unless the report declared it unchecked | Pass a claim because its evidence is missing |
-| Print the verdict as an unsigned in-toto Statement or DSSE envelope | Sign the statement for you |
+## Release Benchmarks
 
-## What it does
+Measured with `cargo run --release --locked --example bench -p paperproof-core` on Apple Silicon (full methodology in [docs/PERFORMANCE.md](docs/PERFORMANCE.md)):
 
-You give crosscheck two things. The first is a work report, a
-Markdown document written by an agent at the end of a job. The
-second is an evidence bundle, a directory holding the files the
-report cites, the records it relies on, and the repository behind
-it. Crosscheck reads the claims out of the report and recomputes
-each one from the bundle. A quoted span must exist word for word
-in the file it cites. A stated hash must match the file on disk. A
-stated count must come out the same when the artifact is recounted.
-A cited commit must resolve in the repository, and a claimed
-ancestry or diff scope must hold in its history. Any claim that
-cannot be checked this way fails the run unless the report declared
-that claim unchecked itself, in which case the declaration is
-printed for the reader.
+| Workload | ns / op | Throughput (ops / sec) |
+| --- | ---: | ---: |
+| `verify_report_source` (4 file claims) | `4765` | `209867` |
+| `verify_report_source` (8 mixed + git claims) | `19923` | `50193` |
+| `attest::build_envelope` (8 claims) | `31232` | `32019` |
+| `verify_extracted_source` (unmarked prose) | `54806` | `18246` |
+| `sha256_hex` (4 KiB) | `70917` | `14101` |
 
-One limit is stated plainly. Crosscheck proves that a quoted span
-exists and that a number recomputes. It does not prove that a span
-supports the sentence it is attached to. That judgment stays with
-the reader.
+## Documentation & Related Fleet Tools
 
-## How it is used
-
-```
-crosscheck verify report.md --bundle ./bundle
-```
-
-The exit code is the verdict. Zero means every checkable claim
-verified. One means at least one claim is contradicted by the
-evidence. Two means the report or the bundle is malformed. Three
-means at least one claim needs evidence the bundle does not carry.
-The printed output names every claim, what kind of claim it is, and
-what the evidence said.
-
-A claim in a marked report is a line that begins with `- CLAIM:` and
-ends with one evidence marker, such as `[evidence: exists PATH]`,
-`[evidence: quote "SPAN" in PATH]`, `[evidence: count "PATTERN" in PATH == N]`,
-or `[evidence: commit SHA]`. The full list of marker forms stands at
-the top of crates/crosscheck-core/src/lib.rs.
-
-The extract mode, `crosscheck extract report.md --bundle ./bundle`,
-audits reports that carry no markers. Adding --json to either mode
-prints the verdict as JSON. Adding --attest to either mode prints the
-verdict as an in-toto Statement instead. The statement is unsigned and
-reproducible byte for byte from the same report and bundle, ready for
-the caller to wrap and sign with their own tooling. Adding
---attest-dsse prints the same statement already wrapped in a DSSE
-envelope with an empty signatures array, for callers who would rather
-sign than wrap.
-
-## The verdict viewer
-
-The web directory holds a verdict viewer, a Next.js app that
-renders one real work report checked claim by claim against its
-evidence bundle, every claim shown with its verdict and the
-evidence behind it. It is showcase material for the tool. The tool
-itself is the command line above.
-
-## Current state
-
-Every claim kind in the design is built and gated. Through the
-marker convention a report can claim existence, size, content
-hash, a quoted span, and a recomputed count, and each is checked
-against the file it cites. Commit resolution, ancestry, and diff
-scope run against the repository a bundle carries. Recorded run
-facts are read from the logs a report cites, and pull request and
-CI state are read from the host records a bundle carries.
-
-A second mode audits reports that carry no markers at all.
-Extraction finds the claims in unmarked prose and checks each one
-against whatever the bundle can answer, and a claim the bundle
-cannot answer is unverifiable. Extraction was measured before it
-was trusted, on four frozen corpora of real agent reports with
-every extracted claim scored by hand against a two percent false
-positive bar. Explicit pull request references, short and full
-commit references, full content hashes, and run tallies measured
-at or under the bar and are trusted. Bare pull request references
-and counts sit in the provisional band above it, so they are
-extracted and printed as provisional and never fail a run on
-their own. A fourth corpus split reports by whether they quote
-an issue tracker and found the bare form clean in the other
-kinds of report and wrong throughout that one. Sizes and quotes
-measured too far above the bar and are not extracted.
-
-Verdicts export as in-toto Statements under --attest, and as
-DSSE envelopes under --attest-dsse, with the records behind a
-verdict pinned by their own digests inside the statement. The
-decision record stands in DECISIONS.md and the measurement
-record in the docs directory.
-
-## Related tools
-
-These tools each cover one part of an agent run's record.
-
-| Tool | What it covers |
-| --- | --- |
-| [flighttape](https://github.com/david-engelmann/flighttape) | Records every agent run as one tape of events, tool calls, diffs, spend, timings, and outcome |
-| [badbatch](https://github.com/david-engelmann/badbatch) | Stamps the artifacts a run leaves behind and walks the stamp graph to list what a bad batch touched |
-| [secondtake](https://github.com/david-engelmann/secondtake) | Compares runs from before and after a setup change and proposes keep, tune, or revert |
-| [recognitio](https://github.com/david-engelmann/recognitio) | Pulls a pull request or commit range into one verified review packet |
-
-## Documentation
-
-The [docs index](docs/README.md) lists the invariants, the design
-records, the extraction measurement records, and how to build the
-crate documentation. The [examples index](examples/README.md) lists
-every runnable example. `cargo doc --workspace --no-deps --open`
-builds the rustdoc comments into browsable crate docs.
+- **[Operator Handbook (`mdBook`)](https://david-engelmann.github.io/paperproof/)** ([`book/`](book/src/README.md)): 12-chapter operational & security guide.
+- **[Rust API Docs](https://david-engelmann.github.io/paperproof/api/paperproof_core/index.html)**: Published `rustdoc` reference for `paperproof-core` and `paperproof`.
+- **[Design Decisions (`DECISIONS.md`)](DECISIONS.md)** · **[Brief](docs/BRIEF.md)** · **[Invariants](docs/INVARIANTS.md)** · **[Attestations (`D22`)](docs/ATTESTATION-EXPORT.md)** · **[Field Run Census](docs/FIELD-CENSUS-2026-11-28.md)**.
+- **Sibling Fleet Verifiers & Tooling**: [`badbatch`](https://github.com/david-engelmann/badbatch) (artifact recall walks), [`ironpost`](https://github.com/david-engelmann/ironpost), [`telorama`](https://github.com/david-engelmann/telorama), [`unheard`](https://github.com/david-engelmann/unheard), [`perishables`](https://github.com/david-engelmann/perishables), [`verirun`](https://github.com/david-engelmann/verirun).
 
 ## License
 
-Licensed under either of MIT or Apache-2.0 at your option.
+Dual-licensed under either of [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE) at your option. Root [LICENSE](LICENSE) distributes MIT terms for tool compatibility.

@@ -21,10 +21,11 @@ helpers, are documented in rustdoc comments. From the repository root,
 `cargo doc --workspace --no-deps --open` builds that documentation and
 opens it.
 
-## Examples and media
+## Examples, Handbook, and Media
 
 - [examples/README.md](../examples/README.md) indexes the runnable examples, each with its captured output.
-- [media/quickstart.svg](media/quickstart.svg) is the terminal capture at the top of the repository README. [media/render_quickstart.py](media/render_quickstart.py) renders it from a real run of the quickstart, so rerunning the script after `cargo build` keeps the image true to the binary.
+- [book/](../book/) holds the 12-chapter operator handbook built with `mdBook` and published alongside the client-side WASM Verdict Studio and rustdoc API reference.
+- [media/demo.gif](media/demo.gif) and the SVGs/PNGs under `docs/media/` and `docs/assets/` are generated deterministically by `tools/render_assets` from real runs of the built binary.
 
 ## Extraction design and measurement
 

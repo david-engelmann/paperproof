@@ -35,6 +35,11 @@ jobs:
         run: |
           cargo test --workspace --locked
           cargo test --workspace --doc --locked
+      - name: Verify deterministic brand assets
+        run: |
+          cargo fmt --manifest-path tools/render_assets/Cargo.toml -- --check
+          cargo clippy --locked --manifest-path tools/render_assets/Cargo.toml --all-targets -- -D warnings
+          cargo run --locked --manifest-path tools/render_assets/Cargo.toml -- --check
 
   web:
     name: verdict viewer build

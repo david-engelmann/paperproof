@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 320" width="1080" height="320" role="img" aria-label="empirical false positive precision across 4 frozen corpora">
+  <rect x="8" y="8" width="1064" height="304" rx="20" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="36" y="44" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12.5" font-weight="700" fill="#0284c7">EMPIRICAL CORPUS MEASUREMENTS · 4 FROZEN CORPORA (v0-v3): 107 REPORTS, 3,389 ADJUDICATED CLAIMS</text>
+
+  <!-- Left panel: Trusted extract classes <= 2% FPR -->
+  <rect x="34" y="64" width="542" height="196" rx="14" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <text x="54" y="92" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" font-weight="700" fill="#059669">TRUSTED EXTRACTION CLASSES (&lt;= 2.0% FPR · GATES EXIT CODE)</text>
+
+  <!-- Bars -->
+  <text x="54" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12.5" font-weight="700" fill="#0f172a">pr explicit</text>
+  <rect x="190" y="111" width="220" height="16" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <rect x="190" y="111" width="6" height="16" rx="3" fill="#059669"/>
+  <text x="424" y="124" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" font-weight="700" fill="#059669">0.0% (0/160 v0-v3)</text>
+
+  <text x="54" y="154" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12.5" font-weight="700" fill="#0f172a">gitsha / sha256</text>
+  <rect x="190" y="141" width="220" height="16" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <rect x="190" y="141" width="6" height="16" rx="3" fill="#059669"/>
+  <text x="424" y="154" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" font-weight="700" fill="#059669">0.0% (0/160 v0-v3)</text>
+
+  <text x="54" y="184" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12.5" font-weight="700" fill="#0f172a">tally (test pass)</text>
+  <rect x="190" y="171" width="220" height="16" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <rect x="190" y="171" width="8" height="16" rx="3" fill="#059669"/>
+  <text x="424" y="184" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" font-weight="700" fill="#059669">0.0% v3 · 0.3% v2</text>
+
+  <text x="54" y="214" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12.5" font-weight="700" fill="#0f172a">commit (short)</text>
+  <rect x="190" y="201" width="220" height="16" rx="5" fill="#d1fae5" stroke="#059669" stroke-width="1"/>
+  <rect x="190" y="201" width="10" height="16" rx="3" fill="#059669"/>
+  <text x="424" y="214" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" font-weight="700" fill="#059669">0.0% v3 · 0.6% v2</text>
+
+  <text x="54" y="242" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="11.5" fill="#475569">Trusted classes trigger exit 1/3 just like `[evidence: ...]` markers.</text>
+
+  <!-- Right panel: Provisional vs Rejected -->
+  <rect x="596" y="64" width="450" height="196" rx="14" fill="#ffffff" stroke="#b45309" stroke-width="1.5"/>
+  <text x="616" y="92" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12.5" font-weight="700" fill="#b45309">PROVISIONAL &amp; REJECTED CLASSES (NEVER FAIL A RUN ALONE)</text>
+
+  <rect x="616" y="110" width="410" height="40" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+  <text x="630" y="135" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12.5" font-weight="700" fill="#b45309">count: 2.6% v3 (4/153) -&gt; printed provisional</text>
+
+  <rect x="616" y="158" width="410" height="40" rx="8" fill="#fef3c7" stroke="#b45309" stroke-width="1"/>
+  <text x="630" y="183" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12.5" font-weight="700" fill="#b45309">pr bare: 26.1% v3 (issue # vs PR #) -&gt; provisional</text>
+
+  <rect x="616" y="206" width="410" height="40" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+  <text x="630" y="231" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12.5" font-weight="700" fill="#dc2626">size (12.9-36.7%) &amp; quote (69.6%) -&gt; dropped</text>
+
+  <!-- Bottom field run strip -->
+  <rect x="34" y="270" width="1012" height="28" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1"/>
+  <text x="540" y="289" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, &quot;Liberation Mono&quot;, monospace" font-size="12" font-weight="700" fill="#0284c7">PLUS 72 LIVE FLEET FIELD RUNS: OVER 1,335 CLAIMS EXTRACTED ACROSS REAL AGENT REPORTS, 0 CONTRADICTED</text>
+</svg>
