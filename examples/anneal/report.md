@@ -1,6 +1,6 @@
 # Anneal Formal Verification Report
 
-All five claims below check real `cargo-anneal` (`0.2.0-alpha.17`) Receipt Schema v3 snapshots generated on `x86_64-unknown-linux-gnu`.
+All eight claims below check real `cargo-anneal` (`0.2.0-alpha.17`) Receipt Schema v3 snapshots generated on `x86_64-unknown-linux-gnu`.
 
 - CLAIM: crate verification succeeded cleanly [evidence: anneal pass verdict == crate_verified]
 - CLAIM: four trusted assumptions apply [evidence: anneal pass assumptions == 4]
