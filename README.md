@@ -44,6 +44,13 @@
 
 Try it in your browser with zero install in the **[WASM Verdict Studio](https://david-engelmann.github.io/paperproof/playground/)**, or read the **[12-Chapter Operator Handbook](https://david-engelmann.github.io/paperproof/)**.
 
+| What `paperproof` proves | What `paperproof` does NOT prove |
+| --- | --- |
+| Cited files exist inside the contained bundle (`INV-5`: no `..`, no absolute paths, no symlinks) | Semantic entailment (whether a real verbatim quote actually supports the prose attached to it, `INV-7`) |
+| Quotes, byte sizes, literal counts, SHA-256 digests, test-log tallies, PR/CI JSON snapshots, and git commit/diff claims match disk | Live upstream API/CI state (it never calls the network, `INV-2`) |
+| `google/anneal` Receipt Schema v3 snapshots parse strictly (no duplicate keys, unknown schema, or missing fields), match source digests, disclose taint/exclusions, and do not overclaim `selected_unit_verified` as whole-crate verification | Re-running Lean 4, `cargo anneal`, tests, or any command mentioned in the report (`INV-1`) |
+| Deterministic, unsigned `in-toto` v1 Statements and DSSE envelopes (`INV-4`) | Cryptographic signing (sign emitted DSSE envelopes with your own KMS/Sigstore/Cosign key) |
+
 ## Live CLI Walkthrough
 
 <div align="center">
@@ -190,6 +197,31 @@ git_head: absent
   records/pr-41.json (83 bytes, sha256 21574599976fe16cbe36121b3dea40f77898f1e7b7e9dd7645a88db8053c1d34)
 ```
 
+Verify real `cargo-anneal` (`0.2.0-alpha.17`) Lean 4 Receipt Schema v3 snapshots offline (`examples/anneal/`):
+
+```console
+$ paperproof verify examples/anneal/report.md --bundle examples/anneal/bundle
+line 5: OK receipt records crate_verified (status crate_verified)
+line 6: OK receipt lists 4 assumption(s)
+line 7: OK receipt records sandbox linux_bwrap
+line 8: OK receipt source lib.rs sha256 matches
+line 9: OK receipt records selected_unit_verified (status selected_unit_verified)
+line 10: OK receipt records failed (status proof_failed)
+line 11: OK receipt records selected_unit_verified (status tainted_selected_unit_verified)
+line 12: OK receipt records crate_verified (status crate_verified)
+claims checked: 8, not verified: 0, exit 0
+Note: paperproof proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to.
+```
+
+And catch a whole-crate overclaim against a `selected_unit_verified` receipt (`exit 1`):
+
+```console
+$ paperproof verify examples/anneal/report-overclaim.md --bundle examples/anneal/bundle
+line 5: CONTRADICTED overclaim: report claims crate/module verified against selected_unit_verified without naming selected unit(s): zero
+claims checked: 1, not verified: 1, exit 1
+Note: paperproof proves that cited spans exist, hashes match, counts recompute, and cited commits resolve. It does not prove a span supports the sentence it is attached to.
+```
+
 ## Zero-Server WASM Verdict Studio
 
 Because `paperproof-core` is 100% pure Rust `std` with zero process spawning and zero I/O requirements (`BundleSource` / `MemoryBundle` / `MemoryRepo`), it compiles cleanly to `wasm32-unknown-unknown`.
@@ -233,7 +265,7 @@ Measured with `cargo run --release --locked --example bench -p paperproof-core` 
 - **[Operator Handbook (`mdBook`)](https://david-engelmann.github.io/paperproof/)** ([`book/`](book/src/README.md)): 12-chapter operational & security guide.
 - **[Rust API Docs](https://david-engelmann.github.io/paperproof/api/paperproof_core/index.html)**: Published `rustdoc` reference for `paperproof-core` and `paperproof`.
 - **[Design Decisions (`DECISIONS.md`)](DECISIONS.md)** · **[Brief](docs/BRIEF.md)** · **[Invariants](docs/INVARIANTS.md)** · **[Attestations (`D22`)](docs/ATTESTATION-EXPORT.md)** · **[Field Run Census](docs/FIELD-CENSUS-2026-11-28.md)**.
-- **Sibling Fleet Verifiers & Tooling**: [`badbatch`](https://github.com/david-engelmann/badbatch) (artifact recall walks), [`ironpost`](https://github.com/david-engelmann/ironpost), [`telorama`](https://github.com/david-engelmann/telorama), [`unheard`](https://github.com/david-engelmann/unheard), [`perishables`](https://github.com/david-engelmann/perishables), [`verirun`](https://github.com/david-engelmann/verirun).
+- **Sibling Fleet Verifiers & Tooling**: [`durer`](https://github.com/david-engelmann/durer) (`v1.0.0`, gated RL with Lean-checked thresholds and signed adapter receipts), [`badbatch`](https://github.com/david-engelmann/badbatch) (artifact recall walks), [`ironpost`](https://github.com/david-engelmann/ironpost), [`telorama`](https://github.com/david-engelmann/telorama), [`unheard`](https://github.com/david-engelmann/unheard), [`perishables`](https://github.com/david-engelmann/perishables), [`verirun`](https://github.com/david-engelmann/verirun).
 
 ## License
 

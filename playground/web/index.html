@@ -63,6 +63,7 @@
     }
 
     * { box-sizing: border-box; }
+    html, body { overflow-x: clip; }
     body {
       margin: 0;
       font-family: var(--sans);
@@ -96,7 +97,7 @@
     .brand-title { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; }
     .brand-sub { font-size: 0.82rem; color: var(--muted); }
 
-    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
     .pill {
       display: inline-flex; align-items: center; gap: 6px;
       font-family: var(--mono); font-size: 0.76rem; font-weight: 600;
@@ -119,7 +120,7 @@
     main { max-width: 1380px; margin: 0 auto; padding: 18px 20px 36px; display: grid; gap: 16px; }
 
     .preset-strip {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 10px;
     }
     .preset-btn {
       text-align: left; padding: 10px 12px; border-radius: 10px;
@@ -144,6 +145,7 @@
     .verdict-banner {
       display: inline-flex; align-items: center; gap: 10px; font-family: var(--mono);
       font-weight: 800; font-size: 0.95rem; padding: 6px 14px; border-radius: 8px;
+      overflow-wrap: anywhere; word-break: break-word; max-width: 100%;
     }
     .exit-0 { color: var(--green); background: var(--green-bg); border: 1px solid var(--green); }
     .exit-1 { color: var(--red); background: var(--red-bg); border: 1px solid var(--red); }
@@ -159,10 +161,11 @@
     .mode-switch button.active { background: var(--sky-bg); color: var(--sky); }
 
     .workspace { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 16px; align-items: start; }
+    .workspace > * { min-width: 0; }
     @media (max-width: 1020px) { .workspace { grid-template-columns: 1fr; } }
 
     .panel {
-      border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden;
+      border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; min-width: 0;
     }
     .panel-head {
       padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--surface-2);
@@ -174,6 +177,7 @@
       font-family: var(--mono); font-size: 0.74rem; font-weight: 600;
       padding: 4px 10px; border-radius: 6px; border: 1px solid var(--border);
       background: var(--surface); color: var(--muted); cursor: pointer;
+      overflow-wrap: anywhere; word-break: break-word; max-width: 100%;
     }
     .tab.active { border-color: var(--sky); color: var(--sky); background: var(--sky-bg); }
 
@@ -205,29 +209,34 @@
     .claims-list { padding: 12px; display: grid; gap: 10px; max-height: 360px; overflow: auto; }
     .claim-card {
       border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
-      background: var(--surface-3); display: grid; gap: 6px; cursor: pointer;
+      background: var(--surface-3); display: grid; gap: 6px; cursor: pointer; min-width: 0;
     }
     .claim-card.selected { border-color: var(--sky); }
     .claim-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .claim-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.74rem; }
+    .claim-meta { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.74rem; min-width: 0; }
     .trust-pill {
       font-family: var(--mono); font-size: 0.68rem; font-weight: 700; padding: 1px 6px; border-radius: 4px;
       border: 1px solid var(--border); color: var(--muted);
     }
     .trust-trusted { color: var(--sky); border-color: var(--sky); }
     .trust-provisional { color: var(--amber); border-color: var(--amber); }
-    .claim-spec { font-family: var(--mono); font-size: 0.78rem; color: var(--sky); word-break: break-word; }
-    .claim-detail { font-size: 0.84rem; color: var(--text); }
+    .claim-spec { font-family: var(--mono); font-size: 0.78rem; color: var(--sky); overflow-wrap: anywhere; word-break: break-word; }
+    .claim-detail { font-size: 0.84rem; color: var(--text); overflow-wrap: anywhere; word-break: break-word; }
     .evidence-box {
       font-family: var(--mono); font-size: 0.74rem; color: var(--muted);
       padding: 6px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface);
-      word-break: break-all;
+      overflow-wrap: anywhere; word-break: break-word;
     }
 
     pre.inspector-pre {
       margin: 0; padding: 14px; background: var(--surface-3); color: var(--text);
       font-family: var(--mono); font-size: 0.76rem; line-height: 1.45;
-      max-height: 260px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+      max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-all; max-width: 100%;
+    }
+
+    .bundle-error {
+      padding: 8px 14px; border-bottom: 1px solid var(--red); background: var(--red-bg);
+      color: var(--red); font-family: var(--mono); font-size: 0.76rem; overflow-wrap: anywhere; word-break: break-word;
     }
 
     .limit-bar {
@@ -237,8 +246,14 @@
     }
     .limit-bar strong { color: var(--text); }
 
-    .left-col, .right-col { display: grid; gap: 16px; }
-    .row-actions { display: flex; gap: 6px; align-items: center; }
+    .left-col, .right-col { display: grid; gap: 16px; min-width: 0; }
+    .row-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    @media (max-width: 640px) {
+      header { padding: 12px 14px; }
+      main { padding: 12px 12px 28px; }
+      .status-bar { padding: 10px 12px; }
+      .verdict-banner { font-size: 0.84rem; padding: 6px 10px; }
+    }
   </style>
 </head>
 <body>
@@ -293,6 +308,7 @@
           <div class="panel-head">
             <span class="panel-title">Evidence Bundle</span>
             <div class="row-actions">
+              <button id="reset-preset-btn" class="btn small" type="button">Reset preset</button>
               <button id="add-file-btn" class="btn small" type="button">+ Add file</button>
               <button id="del-file-btn" class="btn small" type="button">Delete file</button>
             </div>
@@ -300,6 +316,7 @@
           <div class="panel-head" style="background:var(--surface);padding-top:8px;padding-bottom:8px;">
             <div id="bundle-tabs" class="tabs"></div>
           </div>
+          <div id="bundle-error" class="bundle-error" role="alert" hidden></div>
           <textarea id="bundle-editor" class="code-edit" spellcheck="false" aria-label="Evidence bundle file editor"></textarea>
         </div>
       </div>
@@ -423,7 +440,19 @@
       $("del-file-btn").disabled = state.activeTab === "__repo__" || !keys.includes(state.activeTab);
     }
 
+    function setBundleError(msg) {
+      const el = $("bundle-error");
+      if (msg) {
+        el.textContent = msg;
+        el.hidden = false;
+      } else {
+        el.textContent = "";
+        el.hidden = true;
+      }
+    }
+
     function loadActiveBundleTab() {
+      setBundleError("");
       if (state.activeTab === "__repo__") {
         $("bundle-editor").value = JSON.stringify(state.bundleObj.repo || { head: "", commits: [], parents: {}, diffs: {} }, null, 2);
       } else {
@@ -436,13 +465,20 @@
       if (state.activeTab === "__repo__") {
         try {
           state.bundleObj.repo = JSON.parse(val);
-        } catch {
+          setBundleError("");
+        } catch (err) {
+          setBundleError(`Invalid virtual repo JSON: ${err.message}`);
           return;
         }
       } else {
+        setBundleError("");
         state.bundleObj.files[state.activeTab] = val;
       }
       recompute();
+    });
+
+    $("reset-preset-btn").addEventListener("click", () => {
+      selectPreset(state.presetId);
     });
 
     $("add-file-btn").addEventListener("click", () => {
@@ -523,6 +559,10 @@
       if (res.error) {
         $("exit-banner").className = "verdict-banner exit-2";
         $("exit-banner").textContent = `EXIT 64 · ${res.error}`;
+        $("counters").innerHTML = "";
+        $("report-sha-label").textContent = "";
+        $("claims-list").innerHTML = `<div class="claim-card"><div class="claim-head"><div class="claim-meta"><span>engine error</span></div><span class="ann-badge st-MALFORMED">ERROR</span></div><div class="claim-detail">${esc(res.error)}</div></div>`;
+        $("output-pre").textContent = JSON.stringify(res, null, 2);
         return;
       }
 
@@ -570,7 +610,7 @@
         const div = document.createElement("div");
         div.className = "ann-line" + (claims.length ? " clickable" : "") + (state.selectedLine === lineNo ? " selected" : "");
         const badges = claims.map((c) => `<span class="ann-badge st-${c.status}">${c.status}</span>`).join(" ");
-        div.innerHTML = `<span class="ann-no">${lineNo}</span><span style="flex:1;white-space:pre-wrap;">${esc(txt || " ")}</span>${badges}`;
+        div.innerHTML = `<span class="ann-no">${lineNo}</span><span style="flex:1;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;">${esc(txt || " ")}</span>${badges}`;
         if (claims.length) {
           div.addEventListener("click", () => {
             state.selectedLine = lineNo;

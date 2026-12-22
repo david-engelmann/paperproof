@@ -3,6 +3,7 @@ title = "paperproof Operator Handbook"
 authors = ["David Engelmann"]
 language = "en"
 src = "src"
+description = "Deterministic, offline verifier for agent work reports, google/anneal Lean 4 proof receipts, and in-toto DSSE attestations."
 
 [build]
 build-dir = "../target/mdbook"
