@@ -136,7 +136,7 @@ irm https://raw.githubusercontent.com/david-engelmann/paperproof/v0.3.0/install.
 **Homebrew:**
 
 ```sh
-brew install https://raw.githubusercontent.com/david-engelmann/paperproof/main/packaging/homebrew/paperproof.rb
+brew install david-engelmann/tap/paperproof
 ```
 
 **Cargo / `cargo-binstall`:**
