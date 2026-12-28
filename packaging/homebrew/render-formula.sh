@@ -34,20 +34,22 @@ class Paperproof < Formula
   license any_of: ["MIT", "Apache-2.0"]
 
   on_macos do
-    if Hardware::CPU.arm?
+    on_arm do
       url "https://github.com/david-engelmann/paperproof/releases/download/v${VERSION}/paperproof-v${VERSION}-aarch64-apple-darwin.tar.gz"
       sha256 "${SHA_MAC_ARM}"
-    else
+    end
+    on_intel do
       url "https://github.com/david-engelmann/paperproof/releases/download/v${VERSION}/paperproof-v${VERSION}-x86_64-apple-darwin.tar.gz"
       sha256 "${SHA_MAC_X64}"
     end
   end
 
   on_linux do
-    if Hardware::CPU.arm?
+    on_arm do
       url "https://github.com/david-engelmann/paperproof/releases/download/v${VERSION}/paperproof-v${VERSION}-aarch64-unknown-linux-gnu.tar.gz"
       sha256 "${SHA_LINUX_ARM}"
-    else
+    end
+    on_intel do
       url "https://github.com/david-engelmann/paperproof/releases/download/v${VERSION}/paperproof-v${VERSION}-x86_64-unknown-linux-gnu.tar.gz"
       sha256 "${SHA_LINUX_X64}"
     end

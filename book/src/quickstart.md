@@ -6,6 +6,12 @@ Install `paperproof` using the checksum-verified installer, Homebrew, `cargo-bin
 curl -fsSL https://raw.githubusercontent.com/david-engelmann/paperproof/v0.3.0/install.sh | sh
 ```
 
+Or install via Homebrew:
+
+```sh
+brew install david-engelmann/tap/paperproof
+```
+
 Or build from source:
 
 ```sh

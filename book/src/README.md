@@ -6,7 +6,7 @@ Try it directly in your browser with zero install in the **[WASM Verdict Studio]
 
 ## What You Will Find Here
 
-- **[User Guide](introduction.md)**: Claim syntax, `google/anneal` Receipt Schema v3 verification, empirical prose extraction across 4 frozen corpora (107 reports, 3,389 hand-adjudicated claims) and 73 fleet field runs, bundle layout, containment rules, and git resolution.
+- **[User Guide](introduction.md)**: Claim syntax, `google/anneal` Receipt Schema v3 verification, empirical prose extraction across 4 frozen corpora (107 reports, 3,389 hand-adjudicated claims) and the published 72-run census plus ongoing fleet field runs, bundle layout, containment rules, and git resolution.
 - **[Integration & Operations](exit-codes-and-ci.md)**: Fail-closed exit codes (`0`, `1`, `2`, `3`), JSON/SARIF/GitHub outputs, in-toto Statement & DSSE export, MCP server setup, and the zero-server [WASM Verdict Studio](https://david-engelmann.github.io/paperproof/playground/).
 - **[Engineering & Reference](library-and-benchmarks.md)**: Embedding `paperproof-core` (`std`-only, `no_unsafe`, `wasm32`-ready), measured release throughput, and the non-negotiable invariants INV-1 through INV-8.
 
